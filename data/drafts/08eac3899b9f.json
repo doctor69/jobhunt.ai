@@ -1,0 +1,28 @@
+{
+ "id": "08eac3899b9f",
+ "title": "Senior Software Engineer, Ads",
+ "company": "Reddit",
+ "url": "https://weworkremotely.com/remote-jobs/reddit-senior-software-engineer-ads?utm_source=rss&utm_medium=feed&utm_campaign=remote-devops-sysadmin-jobs",
+ "score": 90,
+ "created_at": "2026-12-29T21:58:46.038751+00:00",
+ "lead_with": [
+  "Java",
+  "microservices",
+  "Kafka",
+  "Redis",
+  "Docker",
+  "Kubernetes"
+ ],
+ "gaps": [
+  "scala",
+  "python",
+  "go",
+  "c++",
+  "spark",
+  "distributed systems"
+ ],
+ "questions": [
+  "Which hours you can work"
+ ],
+ "cover_letter": "Hi Reddit hiring team,\n\nI'm applying for the Senior Software Engineer, Ads role. I'm a senior backend engineer (Java, Spring Boot) with payments and financial services experience, and I've built backend systems at Mastercard, Visa and State Street.\n\nYour posting asks for Java, microservices, Kafka and Redis, which are the core of the work I do every day.\n\nI work remotely from Lakeland, Florida.\n\nYou can see more of my work at https://leadtrade.app. I'd be glad to talk about how I can help.\n\nThanks,\nSaket Sharma"
+}

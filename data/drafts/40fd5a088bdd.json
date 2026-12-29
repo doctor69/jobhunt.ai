@@ -1,0 +1,26 @@
+{
+ "id": "40fd5a088bdd",
+ "title": "Senior Cloud Platform Engineer - Control Plane",
+ "company": "ClickHouse",
+ "url": "https://weworkremotely.com/remote-jobs/clickhouse-senior-cloud-platform-engineer-control-plane?utm_source=rss&utm_medium=feed&utm_campaign=remote-full-stack-programming-jobs",
+ "score": 77,
+ "created_at": "2026-12-29T21:58:46.066647+00:00",
+ "lead_with": [
+  "Redis",
+  "PostgreSQL",
+  "AWS",
+  "Docker",
+  "Kubernetes",
+  "React"
+ ],
+ "gaps": [
+  "node.js",
+  "sqs",
+  "terraform",
+  "ci/cd"
+ ],
+ "questions": [
+  "Which hours you can work"
+ ],
+ "cover_letter": "Hi ClickHouse hiring team,\n\nI'm applying for the Senior Cloud Platform Engineer - Control Plane role. I'm a senior backend engineer (Java, Spring Boot) with payments and financial services experience, and I've built backend systems at Mastercard, Visa and State Street.\n\nYour posting asks for Redis, PostgreSQL, AWS and Docker, which are the core of the work I do every day.\n\nI work remotely from Lakeland, Florida.\n\nYou can see more of my work at https://leadtrade.app. I'd be glad to talk about how I can help.\n\nThanks,\nSaket Sharma"
+}

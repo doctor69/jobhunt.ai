@@ -1,45 +1,58 @@
 {
- "scanned_at": "2026-12-29T21:34:49.627679+00:00",
- "added": 0,
- "auto_approved": 0,
+ "scanned_at": "2026-12-29T21:58:45.792956+00:00",
+ "repo": "doctor69/jobhunt.ai",
+ "added": 36,
+ "auto_approved": 2,
  "dropped_old": 0,
- "dropped_not_a_fit": 3,
- "total": 32,
+ "dropped_not_a_fit": 0,
+ "total": 68,
  "min_score": 60,
  "auto_approve_score": 80,
  "max_age_days": 21,
  "sources": {
   "remotive": {
    "fetched": 10,
-   "kept": 1
+   "kept": 2
   },
   "remoteok": {
    "fetched": 100,
    "kept": 1
   },
   "jobicy": {
-   "fetched": 104,
-   "kept": 11
+   "fetched": 208,
+   "kept": 18
   },
   "himalayas": {
-   "fetched": 40,
-   "kept": 5
+   "fetched": 100,
+   "kept": 11
   },
   "weworkremotely": {
-   "fetched": 277,
-   "kept": 7
+   "fetched": 423,
+   "kept": 15
+  },
+  "workingnomads": {
+   "fetched": 23,
+   "kept": 6
+  },
+  "hackernews": {
+   "fetched": 39,
+   "kept": 2
   },
   "greenhouse": {
-   "fetched": 830,
-   "kept": 5
+   "fetched": 1382,
+   "kept": 8
   },
   "lever": {
-   "fetched": 58,
+   "fetched": 63,
    "kept": 0
   },
-  "jobot": {
-   "fetched": 1,
+  "ashby": {
+   "fetched": 104,
    "kept": 2
+  },
+  "jobot": {
+   "fetched": 18,
+   "kept": 3
   }
  }
 }
