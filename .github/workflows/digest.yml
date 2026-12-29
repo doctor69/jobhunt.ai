@@ -1,0 +1,37 @@
+name: Daily Digest
+
+on:
+  schedule:
+    - cron: '0 12 * * *'   # 7 AM Eastern (8 AM during daylight time)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - run: pip install requests
+
+      - name: Build digest
+        run: python scripts/digest.py digest.md 24
+
+      - name: Open digest issue
+        if: hashFiles('digest.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create digest --color 5b7cf7 --description "Daily job digest" --force
+          # Close yesterday's digest so only the newest stays open
+          for n in $(gh issue list --label digest --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --reason completed
+          done
+          gh issue create --title "Job digest $(date -u +%Y-%m-%d)" --label digest --body-file digest.md

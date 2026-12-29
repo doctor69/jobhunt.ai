@@ -43,7 +43,9 @@ META_PATH = DATA_DIR / "scan_meta.json"
 DESC_LIMIT = 2500  # characters of plain-text description kept per job
 
 # Statuses set by apply.py or by hand that the scanner must never drop or change
-FINAL_STATUSES = {"applied", "rejected", "failed", "error", "skipped"}
+# (the last four are set from the dashboard's tracking buttons)
+FINAL_STATUSES = {"applied", "rejected", "failed", "error", "skipped",
+                  "interviewing", "offer", "not_interested", "closed"}
 
 
 def _run_playwright(coro):
@@ -310,6 +312,19 @@ def score_job(job: dict, config: dict) -> dict:
     if _any_term(title.lower(), p["senior_terms"]):
         score += 10
 
+    # Adjacent roles and stacks are listed, just ranked below the core fit
+    penalties = []
+    for term, pen in (p.get("title_penalties") or {}).items():
+        if _has_term(title.lower(), term):
+            score += int(pen)
+            penalties.append(term)
+    job["penalized_for"] = penalties
+
+    # Contract / freelance (title, location or tags only; descriptions mention
+    # "contract" for many unrelated reasons)
+    head = " ".join([title, job.get("location", "") or "", job.get("tags", "") or ""]).lower()
+    job["work_type"] = "contract" if _any_term(head, p.get("contract_terms") or []) else "full-time"
+
     # Location
     score += 20 if where == "remote" else 10
 
@@ -565,6 +580,95 @@ def fetch_lever(config: dict) -> list[dict]:
                 ))
         except Exception as e:
             print(f"[lever/{co}] {e}", file=sys.stderr)
+    return jobs
+
+
+def fetch_hackernews(config: dict) -> list[dict]:
+    """Remote posts from the latest Hacker News 'Who is hiring?' thread."""
+    jobs = []
+    try:
+        r = _get("https://hn.algolia.com/api/v1/search_by_date",
+                 params={"tags": "story,author_whoishiring", "hitsPerPage": 10})
+        story = next((h for h in r.json().get("hits", [])
+                      if (h.get("title") or "").lower().startswith("ask hn: who is hiring")), None)
+        if not story:
+            print("[hackernews] no 'Who is hiring?' thread found", file=sys.stderr)
+            return jobs
+        item = _get(f"https://hn.algolia.com/api/v1/items/{story['objectID']}", timeout=60).json()
+        for c in item.get("children") or []:
+            text = to_plain(re.sub(r"(?i)<p>", "\n", c.get("text") or ""))
+            if not text:
+                continue
+            header = text.split("\n", 1)[0][:300]
+            if not re.search(r"(?i)\bremote\b", header):
+                continue
+            parts = [x.strip() for x in header.split("|") if x.strip()]
+            if len(parts) < 2:
+                continue
+            company = parts[0][:80]
+            role = next((x for x in parts[1:] if classify_title(x, config)[0]), None)
+            if not role:
+                continue
+            where = " | ".join(x for x in parts[1:] if x is not role)
+            jobs.append(_job(
+                "hackernews", f"https://news.ycombinator.com/item?id={c.get('id')}",
+                role[:140], company,
+                location=where[:160] or "Remote",
+                description=text,
+                posted_at=c.get("created_at", ""),
+                remote_flag=True,
+            ))
+    except Exception as e:
+        print(f"[hackernews] {e}", file=sys.stderr)
+    return jobs
+
+
+def fetch_workingnomads(config: dict) -> list[dict]:
+    jobs = []
+    try:
+        r = _get("https://www.workingnomads.com/api/exposed_jobs/", timeout=40)
+        for j in r.json():
+            if (j.get("category_name") or "").lower() not in ("development", "devops", "system administration", ""):
+                continue
+            jobs.append(_job(
+                "workingnomads", j.get("url", ""), j.get("title", ""), j.get("company_name", ""),
+                location=j.get("location") or "Remote",
+                description=j.get("description") or "",
+                tags=j.get("tags") if isinstance(j.get("tags"), str) else " ".join(j.get("tags") or []),
+                posted_at=j.get("pub_date", ""),
+                remote_flag=True,
+            ))
+    except Exception as e:
+        print(f"[workingnomads] {e}", file=sys.stderr)
+    return jobs
+
+
+def fetch_ashby(config: dict) -> list[dict]:
+    """Company career boards hosted on Ashby (public posting API)."""
+    jobs = []
+    for org in config.get("ashby_boards", []):
+        try:
+            r = _get(f"https://api.ashbyhq.com/posting-api/job-board/{org}",
+                     params={"includeCompensation": "true"}, timeout=40)
+            for j in r.json().get("jobs", []):
+                if j.get("isListed") is False or not classify_title(j.get("title", ""), config)[0]:
+                    continue
+                locs = [j.get("location") or ""] + [
+                    (x.get("location") if isinstance(x, dict) else str(x))
+                    for x in (j.get("secondaryLocations") or [])]
+                comp = (j.get("compensation") or {}).get("compensationTierSummary") or ""
+                remote = bool(j.get("isRemote")) or (j.get("workplaceType") or "").lower() == "remote"
+                jobs.append(_job(
+                    "ashby", j.get("jobUrl") or j.get("applyUrl", ""), j.get("title", ""),
+                    org.replace("-", " ").title(),
+                    location=", ".join(x for x in locs if x) + (" (Remote)" if remote else ""),
+                    description=(j.get("descriptionPlain") or j.get("descriptionHtml") or "") + ("\n" + comp if comp else ""),
+                    salary_min=_extract_salary(comp) if comp else None,
+                    posted_at=j.get("publishedAt", ""),
+                    remote_flag=remote,
+                ))
+        except Exception as e:
+            print(f"[ashby/{org}] {e}", file=sys.stderr)
     return jobs
 
 
@@ -876,98 +980,100 @@ async def _fetch_jobot_playwright(config: dict, headless: bool = True, slow_mo: 
             except Exception as e:
                 print(f"[jobot] Login failed (continuing unauthenticated): {e}", file=sys.stderr)
 
-        # ── Search ────────────────────────────────────────────────────────────
-        # Use a short, clean query — Jobot fails to match long keyword strings
-        short_query = config.get("jobot_query", "java developer").replace(" ", "+")
-        try:
-            search_url = f"https://jobot.com/search?q={short_query}&l=Remote"
-            await page.goto(search_url, wait_until="domcontentloaded", timeout=30000)
-
-            # Jobot renders job cards as links with &j=<id> in the search URL.
-            # Wait for those to appear (populated by a client-side API call).
-            print(f"[jobot] Waiting for job results to load…", file=sys.stderr)
+        # ── Search (one pass per query) ─────────────────────────────────────
+        queries = config.get("jobot_queries") or [config.get("jobot_query", "java developer")]
+        seen_ids: set[str] = set()
+        for q in queries:
+            # Use a short, clean query — Jobot fails to match long keyword strings
+            short_query = q.replace(" ", "+")
             try:
-                await page.wait_for_selector("a[href*='&j=']", timeout=15000)
-            except Exception:
-                print(f"[jobot] Timed out — page: {page.url}", file=sys.stderr)
+                search_url = f"https://jobot.com/search?q={short_query}&l=Remote"
+                await page.goto(search_url, wait_until="domcontentloaded", timeout=30000)
 
-            await asyncio.sleep(1)
-
-            # Scrape all job-card links (?…&j=<id>)
-            from urllib.parse import urlparse, parse_qs
-            links = await page.locator("a[href*='&j=']").all()
-            seen_ids: set[str] = set()
-
-            for link in links:
+                # Jobot renders job cards as links with &j=<id> in the search URL.
+                # Wait for those to appear (populated by a client-side API call).
+                print(f"[jobot] Waiting for job results to load…", file=sys.stderr)
                 try:
-                    href = (await link.get_attribute("href") or "").strip()
-                    if not href:
-                        continue
-                    full_href = f"https://jobot.com{href}" if href.startswith("/") else href
-
-                    # Extract job id from the j= param
-                    qs = parse_qs(urlparse(full_href).query)
-                    jid = (qs.get("j") or [""])[0]
-                    if not jid or jid in seen_ids:
-                        continue
-                    seen_ids.add(jid)
-
-                    # Title comes from the link text or nearest heading in its card
-                    title = (await link.inner_text()).strip()
-                    if not title or len(title) < 3:
-                        for h_sel in ["h1", "h2", "h3", "h4"]:
-                            h_el = link.locator(f"xpath=ancestor::*[1]//{h_sel}")
-                            if await h_el.count():
-                                title = (await h_el.first.inner_text()).strip()
-                                break
-
-                    # Company / location from sibling elements inside the card
-                    card = link.locator(
-                        "xpath=ancestor::*["
-                        "contains(@class,'card') or contains(@class,'job') or "
-                        "contains(@class,'item') or contains(@class,'result') or "
-                        "contains(@class,'listing')][1]"
-                    )
-                    company, location = "Unknown", "Remote"
-                    if await card.count():
-                        for co_sel in ["[class*='company']", "[class*='employer']", "span", "p"]:
-                            el = card.locator(co_sel)
-                            if await el.count():
-                                txt = (await el.first.inner_text()).strip()
-                                if txt and txt != title and len(txt) < 80:
-                                    company = txt
-                                    break
-                        for loc_sel in ["[class*='location']", "[class*='city']", "[class*='remote']"]:
-                            el = card.locator(loc_sel)
-                            if await el.count():
-                                location = (await el.first.inner_text()).strip()
-                                break
-
-                    if not title:
-                        continue
-
-                    jobs.append({
-                        "id": f"jobot_{jid}",
-                        "title": title,
-                        "company": company,
-                        "location": location,
-                        "description": "",
-                        "url": full_href,
-                        "tags": "",
-                        "salary_min": None,
-                        "salary_max": None,
-                        "posted_at": "",
-                        "source": "jobot",
-                        "status": "new",
-                        "found_at": datetime.now(timezone.utc).isoformat(),
-                    })
+                    await page.wait_for_selector("a[href*='&j=']", timeout=15000)
                 except Exception:
-                    continue
+                    print(f"[jobot] Timed out — page: {page.url}", file=sys.stderr)
 
-            print(f"[jobot] {len(jobs)} jobs found", file=sys.stderr)
+                await asyncio.sleep(1)
 
-        except Exception as e:
-            print(f"[jobot] Search failed: {e}", file=sys.stderr)
+                # Scrape all job-card links (?…&j=<id>)
+                from urllib.parse import urlparse, parse_qs
+                links = await page.locator("a[href*='&j=']").all()
+
+                for link in links:
+                    try:
+                        href = (await link.get_attribute("href") or "").strip()
+                        if not href:
+                            continue
+                        full_href = f"https://jobot.com{href}" if href.startswith("/") else href
+
+                        # Extract job id from the j= param
+                        qs = parse_qs(urlparse(full_href).query)
+                        jid = (qs.get("j") or [""])[0]
+                        if not jid or jid in seen_ids:
+                            continue
+                        seen_ids.add(jid)
+
+                        # Title comes from the link text or nearest heading in its card
+                        title = (await link.inner_text()).strip()
+                        if not title or len(title) < 3:
+                            for h_sel in ["h1", "h2", "h3", "h4"]:
+                                h_el = link.locator(f"xpath=ancestor::*[1]//{h_sel}")
+                                if await h_el.count():
+                                    title = (await h_el.first.inner_text()).strip()
+                                    break
+
+                        # Company / location from sibling elements inside the card
+                        card = link.locator(
+                            "xpath=ancestor::*["
+                            "contains(@class,'card') or contains(@class,'job') or "
+                            "contains(@class,'item') or contains(@class,'result') or "
+                            "contains(@class,'listing')][1]"
+                        )
+                        company, location = "Unknown", "Remote"
+                        if await card.count():
+                            for co_sel in ["[class*='company']", "[class*='employer']", "span", "p"]:
+                                el = card.locator(co_sel)
+                                if await el.count():
+                                    txt = (await el.first.inner_text()).strip()
+                                    if txt and txt != title and len(txt) < 80:
+                                        company = txt
+                                        break
+                            for loc_sel in ["[class*='location']", "[class*='city']", "[class*='remote']"]:
+                                el = card.locator(loc_sel)
+                                if await el.count():
+                                    location = (await el.first.inner_text()).strip()
+                                    break
+
+                        if not title:
+                            continue
+
+                        jobs.append({
+                            "id": f"jobot_{jid}",
+                            "title": title,
+                            "company": company,
+                            "location": location,
+                            "description": "",
+                            "url": full_href,
+                            "tags": "",
+                            "salary_min": None,
+                            "salary_max": None,
+                            "posted_at": "",
+                            "source": "jobot",
+                            "status": "new",
+                            "found_at": datetime.now(timezone.utc).isoformat(),
+                        })
+                    except Exception:
+                        continue
+
+                print(f"[jobot] {len(jobs)} jobs found", file=sys.stderr)
+
+            except Exception as e:
+                print(f"[jobot] Search failed: {e}", file=sys.stderr)
 
         await browser.close()
 
@@ -984,6 +1090,9 @@ SOURCE_MAP = {
     "weworkremotely": fetch_weworkremotely,
     "greenhouse": fetch_greenhouse,
     "lever": fetch_lever,
+    "ashby": fetch_ashby,
+    "hackernews": fetch_hackernews,
+    "workingnomads": fetch_workingnomads,
     "jobot": fetch_jobot,
     # Older sources, off by default (see README)
     "arbeitnow": fetch_arbeitnow,
@@ -1073,7 +1182,7 @@ def main():
             prev = kept[job["id"]]
             if prev.get("status") not in FINAL_STATUSES:
                 for k in ("score", "matched_keywords", "remote", "work_mode",
-                          "salary_parsed", "fit_reason"):
+                          "salary_parsed", "fit_reason", "work_type", "penalized_for"):
                     prev[k] = job.get(k)
             continue
         key = _dedupe_key(job)
@@ -1100,6 +1209,7 @@ def main():
 
     meta = {
         "scanned_at": now_iso(),
+        "repo": os.environ.get("GITHUB_REPOSITORY", ""),
         "added": added,
         "auto_approved": approved,
         "dropped_old": dropped_old,

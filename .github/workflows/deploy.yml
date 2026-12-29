@@ -2,7 +2,7 @@ name: Deploy Dashboard
 
 on:
   workflow_run:
-    workflows: ["Scan Jobs", "Apply to Jobs"]
+    workflows: ["Scan Jobs", "Apply to Jobs", "Track Application"]
     types: [completed]
     branches: [main]
   push:
@@ -43,6 +43,7 @@ jobs:
           cp data/jobs.json    docs/data/jobs.json
           cp data/applied.json docs/data/applied.json
           if [ -f data/scan_meta.json ]; then cp data/scan_meta.json docs/data/scan_meta.json; fi
+          if [ -d data/drafts ]; then cp -r data/drafts docs/data/drafts; fi
 
       - uses: actions/configure-pages@v5
 

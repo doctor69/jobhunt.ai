@@ -366,7 +366,10 @@ def build_resume_pdf(
         keywords = extract_ats_keywords(job_title, job_description)
         print(f"  [tailor] {len(keywords)} keywords extracted")
 
-    hidden_block = _build_hidden_block(keywords)
+    # The invisible keyword layer is off unless config.json sets
+    # "hidden_ats_keywords": true. Recruiters and some ATS tools flag hidden
+    # text as keyword stuffing, which can get a resume rejected.
+    hidden_block = _build_hidden_block(keywords) if load_config().get("hidden_ats_keywords", False) else ""
     html = _HTML_TEMPLATE.format(
         visible_resume=visible_resume.replace("{", "{{").replace("}", "}}"),
         hidden_keywords=hidden_block,

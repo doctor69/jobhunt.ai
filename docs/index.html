@@ -83,6 +83,19 @@
   .chip.status-applied { background: #063a1e; color: var(--green); }
   .chip.status-rejected { background: #3a0e0e; color: var(--red); }
   .chip.status-failed { background: #3a1500; color: var(--orange); }
+  .chip.status-interviewing { background: #0b3340; color: #22d3ee; }
+  .chip.status-offer { background: #063a1e; color: var(--green); font-weight: 700; }
+  .chip.status-not_interested, .chip.status-closed { background: var(--border); color: var(--muted); }
+  .chip.contract { background: #3a2a10; color: #fbbf24; }
+  .btn-track { background: var(--surface); color: var(--muted); border: 1px solid var(--border); text-decoration: none; }
+  .btn-track:hover { color: var(--text); border-color: var(--accent); }
+  .btn-draft { background: #1e2a4a; color: var(--accent); border: 1px solid #2e3f6e; }
+  .draft-panel { display: none; margin-top: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; font-size: 13px; line-height: 1.6; }
+  .draft-panel.open { display: block; }
+  .draft-panel h4 { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 10px 0 4px; }
+  .draft-panel h4:first-child { margin-top: 0; }
+  .draft-letter { white-space: pre-wrap; background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; }
+  .draft-panel ul { padding-left: 18px; color: var(--muted); }
 
   .job-score-bar { height: 3px; background: var(--border); border-radius: 2px; margin-top: 8px; }
   .job-score-bar-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .3s; }
@@ -112,6 +125,8 @@
   .applied-table tr:hover td { background: rgba(255,255,255,.02); }
   .applied-table .status-applied { color: var(--green); font-weight: 600; }
   .applied-table .status-failed { color: var(--orange); font-weight: 600; }
+  .applied-table .status-interviewing { color: #22d3ee; font-weight: 600; }
+  .applied-table .status-offer { color: var(--green); font-weight: 700; }
   .applied-table .status-error { color: var(--red); font-weight: 600; }
 
   /* ── Empty state ── */
@@ -204,7 +219,7 @@
 <header>
   <div>
     <h1>JobHunt.ai</h1>
-    <div class="subtitle">Senior Java &amp; Spring Boot roles, US remote or Tampa Bay, scanned every 6 hours</div>
+    <div class="subtitle">Remote software engineering roles for a senior Java / backend engineer, scanned every 6 hours</div>
   </div>
   <div class="spacer"></div>
   <div class="last-updated" id="lastUpdated">Loading…</div>
@@ -213,7 +228,7 @@
 
 <main>
   <div class="profile-bar" id="profileBar">
-    <span>Looking for <strong>senior / staff backend, Java, full stack and platform roles</strong> that are remote in the US or near Lakeland, FL.</span>
+    <span>Looking for <strong>remote senior / staff backend, Java, full stack and platform roles</strong> (contract too) open to the US, or near Lakeland, FL.</span>
     <div class="source-list" id="sourceList"></div>
   </div>
 
@@ -242,6 +257,9 @@
         <option value="new">To review</option>
         <option value="applied">Applied</option>
         <option value="rejected">Rejected</option>
+        <option value="interviewing">Interviewing</option>
+        <option value="offer">Offer</option>
+        <option value="not_interested">Not interested</option>
         <option value="failed">Failed</option>
       </select>
       <select id="modeFilter" onchange="resetAndRender()">
@@ -366,9 +384,25 @@ function remoteLabel(loc) {
   return /^remote/i.test(loc) ? loc : 'Remote · ' + loc;
 }
 
+function repoSlug() {
+  if (scanMeta && /^[\w.-]+\/[\w.-]+$/.test(scanMeta.repo || '')) return scanMeta.repo;
+  const owner = (location.hostname || '').split('.')[0];
+  const repo = (location.pathname || '').split('/').filter(Boolean)[0];
+  return owner && repo ? owner + '/' + repo : 'doctor69/jobhunt.ai';
+}
+
+function trackUrl(id, status) {
+  const title = `track: ${id} ${status}`;
+  const body = 'Opened from the jobhunt.ai dashboard. Press "Create" and the Track Application workflow updates the list in a minute or two, then closes this issue.';
+  return `https://github.com/${repoSlug()}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+}
+
+const STATUS_LABELS = { approved: 'strong match', new: 'to review', not_interested: 'not interested' };
+
 function sourceName(s) {
   return ({ remotive: 'Remotive', remoteok: 'RemoteOK', jobicy: 'Jobicy', himalayas: 'Himalayas',
     weworkremotely: 'We Work Remotely', greenhouse: 'Company sites (Greenhouse)',
+    ashby: 'Company sites (Ashby)', hackernews: 'Hacker News hiring', workingnomads: 'Working Nomads',
     lever: 'Company sites (Lever)', jobot: 'Jobot', arbeitnow: 'Arbeitnow', themuse: 'The Muse',
     dice: 'Dice', ziprecruiter: 'ZipRecruiter', roberthalf: 'Robert Half' })[s] || s || 'unknown';
 }
@@ -444,7 +478,8 @@ function updateStats() {
   document.getElementById('sWeek').textContent =
     allJobs.filter(j => j.found_at && new Date(j.found_at).getTime() >= weekAgo).length;
   const appliedIds = new Set(allApplied.filter(a => a.status === 'applied').map(a => a.id));
-  allJobs.filter(j => j.status === 'applied').forEach(j => appliedIds.add(j.id));
+  allJobs.filter(j => ['applied', 'interviewing', 'offer'].includes(j.status)).forEach(j => appliedIds.add(j.id));
+  allApplied.filter(a => a.platform === 'manual' && ['interviewing', 'offer'].includes(a.status)).forEach(a => appliedIds.add(a.id));
   document.getElementById('sApplied').textContent = appliedIds.size;
 }
 
@@ -526,7 +561,14 @@ function renderJobs() {
     const age = ageLabel(j._date);
     const desc = plainText(j.description).replace(/\s+/g, ' ').trim().slice(0, 320);
     const status = String(j.status || 'new');
-    const statusLbl = status === 'approved' ? 'strong match' : status === 'new' ? 'to review' : status;
+    const statusLbl = STATUS_LABELS[status] || status;
+    const contract = j.work_type === 'contract' ? '<span class="chip contract">contract</span>' : '';
+    const isOpen = ['new', 'approved'].includes(status);
+    const track = (st, label) => `<a class="btn btn-track" href="${esc(trackUrl(j.id, st))}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+    const trackBtns = isOpen
+      ? track('applied', 'I applied') + track('not_interested', 'Not interested')
+      : status === 'applied' ? track('interviewing', 'Interviewing') + track('rejected', 'Rejected')
+      : status === 'interviewing' ? track('offer', 'Offer') + track('rejected', 'Rejected') : '';
 
     return `
     <div class="job-card ${esc(status)}" id="card-${esc(j.id)}">
@@ -540,6 +582,7 @@ function renderJobs() {
             ${sal ? `<span class="chip salary">💰 ${esc(sal)}</span>` : ''}
             ${age ? `<span class="chip age">${esc(age)}</span>` : ''}
             <span class="chip source">${esc(sourceName(j.source))}</span>
+            ${contract}
             <span class="chip status-${esc(status)}">${esc(statusLbl)}</span>
             ${skills}
           </div>
@@ -552,26 +595,56 @@ function renderJobs() {
       ${desc ? `<div class="job-desc" id="desc-${esc(j.id)}" onclick="toggleDesc(this)">${esc(desc)}…</div>` : ''}
       <div class="job-actions">
         <a class="btn btn-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">View job ↗</a>
+        ${j.draft ? `<button class="btn btn-draft" onclick="toggleDraft('${esc(j.id)}')">Draft</button>` : ''}
+        ${trackBtns}
       </div>
+      ${j.draft ? `<div class="draft-panel" id="draft-${esc(j.id)}"></div>` : ''}
     </div>`;
   }).join('');
 }
 
 function toggleDesc(el) { el.classList.toggle('expanded'); }
 
+async function toggleDraft(id) {
+  if (!/^[A-Za-z0-9_]+$/.test(id)) return;
+  const el = document.getElementById('draft-' + id);
+  if (!el) return;
+  if (el.classList.toggle('open') && !el.dataset.loaded) {
+    el.textContent = 'Loading draft…';
+    const d = await tryFetch([`data/drafts/${id}.json`, `../data/drafts/${id}.json`]);
+    if (!d) { el.textContent = 'Draft not found yet. It appears after the next scan.'; return; }
+    const list = xs => (xs || []).map(x => `<li>${esc(x)}</li>`).join('');
+    el.innerHTML = `
+      ${d.lead_with && d.lead_with.length ? `<h4>Lead your resume with</h4><div>${esc(d.lead_with.join(', '))}</div>` : ''}
+      ${d.gaps && d.gaps.length ? `<h4>Named in the posting, not in your profile</h4><div>${esc(d.gaps.join(', '))}</div>` : ''}
+      ${d.questions && d.questions.length ? `<h4>The form may ask you</h4><ul>${list(d.questions)}</ul>` : ''}
+      <h4>Cover letter draft</h4>
+      <div class="draft-letter">${esc(d.cover_letter)}</div>
+      <div class="job-actions"><button class="btn btn-link" onclick="copyDraft('${esc(id)}')">Copy letter</button></div>`;
+    el.dataset.loaded = '1';
+    el.dataset.letter = d.cover_letter || '';
+  }
+}
+
+async function copyDraft(id) {
+  const el = document.getElementById('draft-' + id);
+  try { await navigator.clipboard.writeText(el.dataset.letter || ''); toast('Cover letter copied', 'success'); }
+  catch (_) { toast('Copy failed, select the text instead', 'info'); }
+}
+
 // ── Applied table ────────────────────────────────────────────────────────────
 function renderApplied() {
   const el = document.getElementById('appliedContent');
   const combined = [
     ...allApplied,
-    ...allJobs.filter(j => j.status === 'applied' && !allApplied.find(a => a.id === j.id)).map(j => ({
-      ...j, applied_at: j.found_at || '',
+    ...allJobs.filter(j => ['applied', 'interviewing', 'offer'].includes(j.status) && !allApplied.find(a => a.id === j.id)).map(j => ({
+      ...j, applied_at: j.applied_at || j.found_at || '', platform: 'manual',
     })),
   ].sort((a, b) => (b.applied_at || '') > (a.applied_at || '') ? 1 : -1);
 
   if (!combined.length) {
     el.innerHTML = `<div class="empty"><div class="icon">📋</div><h3>No applications yet</h3>
-      <p>Applications show up here after the Apply to Jobs action runs.</p></div>`;
+      <p>Press <strong>I applied</strong> on a job and it shows up here.</p></div>`;
     return;
   }
 
