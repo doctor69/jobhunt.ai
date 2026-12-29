@@ -5,6 +5,11 @@ on:
     - cron: '0 */6 * * *'   # every 6 hours
   workflow_dispatch:          # manual trigger
 
+# Scan and Apply both commit to data/, so never let them push at the same time
+concurrency:
+  group: data-writes
+  cancel-in-progress: false
+
 jobs:
   scan:
     runs-on: ubuntu-latest
@@ -12,9 +17,9 @@ jobs:
       contents: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
           cache: pip
@@ -36,7 +41,8 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/jobs.json
-          git diff --staged --quiet || \
-            git commit -m "chore: scan jobs $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git add data/jobs.json data/scan_meta.json
+          git diff --staged --quiet && exit 0
+          git commit -m "chore: scan jobs $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
           git push

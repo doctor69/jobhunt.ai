@@ -1,25 +1,117 @@
 {
-  "keywords": [
-    "software engineer", "backend engineer", "full stack", "python",
-    "node.js", "typescript", "react", "fastapi", "django", "postgresql",
-    "aws", "docker", "kubernetes", "api", "saas", "startup"
+  "_comment": "Scanner profile. Scoring is explained at the top of scripts/scan.py.",
+
+  "sources": ["remotive", "remoteok", "jobicy", "himalayas", "weworkremotely", "greenhouse", "lever", "jobot"],
+  "remote_only_sources": ["remotive", "remoteok", "jobicy", "himalayas", "weworkremotely"],
+  "non_us_sources": ["arbeitnow"],
+
+  "min_score": 60,
+  "auto_approve_score": 80,
+  "max_age_days": 21,
+  "min_salary_floor": 90000,
+
+  "profile": {
+    "role_nouns": ["engineer", "developer", "architect", "programmer", "swe", "sde"],
+    "role_qualifiers": [
+      "software", "backend", "back end", "back-end", "java", "jvm", "spring", "spring boot",
+      "full stack", "fullstack", "full-stack", "platform", "api", "apis",
+      "microservices", "microservice", "application", "applications", "cloud",
+      "server", "server-side", "systems", "distributed", "integration", "integrations",
+      "payments", "fintech"
+    ],
+    "title_exclude": [
+      "intern", "internship", "junior", "jr", "jr.", "entry level", "entry-level", "new grad",
+      "graduate", "apprentice", "trainee", "manager", "director", "vp", "vice president",
+      "head of", "recruiter", "sales", "account executive", "support engineer",
+      "solutions engineer", "sales engineer", "customer", "frontend", "front end", "front-end",
+      "ios", "android", "mobile", "react native", "flutter", "designer", "ux", "ui engineer",
+      "data scientist", "machine learning", "ml engineer", "ai engineer", "data engineer",
+      "analytics engineer", "devops", "site reliability", "sre", "qa", "quality", "test",
+      "sdet", "security engineer", "network", "hardware", "embedded", "firmware",
+      "electrical", "mechanical", "civil", ".net", "c#", "php", "ruby", "rails",
+      "golang", "go", "m/f/d", "m/w/d", "w/m/d", "f/m/d", "m/f/x", "m/w/x", "rust", "c++", "elixir", "scala", "salesforce", "sap",
+      "servicenow", "workday", "wordpress", "shopify", "unity", "unreal", "game",
+      "blockchain", "solidity", "web3", "clearance", "ts/sci", "polygraph",
+      "forward deployed", "value engineer", "design engineer", "observability"
+    ],
+    "senior_terms": ["senior", "sr", "sr.", "staff", "lead", "principal", "iii", "iv"],
+    "skills": {
+      "java": 15,
+      "spring boot": 12,
+      "spring framework": 4,
+      "spring cloud": 3,
+      "microservices": 6,
+      "kafka": 5,
+      "j2ee": 3,
+      "jakarta ee": 3,
+      "hibernate": 2,
+      "jpa": 2,
+      "rest api": 3,
+      "rest apis": 3,
+      "restful": 3,
+      "redis": 3,
+      "aws": 4,
+      "kubernetes": 3,
+      "docker": 2,
+      "postgresql": 3,
+      "postgres": 3,
+      "sql": 2,
+      "datadog": 2,
+      "splunk": 2,
+      "kotlin": 2,
+      "payments": 5,
+      "payment processing": 3,
+      "fintech": 4,
+      "financial services": 3,
+      "banking": 2,
+      "trading": 2,
+      "distributed systems": 3,
+      "event-driven": 2,
+      "react": 2,
+      "typescript": 1
+    },
+    "skills_cap": 35,
+    "us_terms": ["united states", "usa", "us", "u.s.", "america", "americas", "north america",
+                 "anywhere", "worldwide", "global", "florida", "fl", "est", "eastern"],
+    "non_us_terms": [
+      "uk", "united kingdom", "england", "london", "ireland", "dublin", "europe", "emea", "eu",
+      "germany", "berlin", "munich", "france", "paris", "spain", "portugal", "netherlands",
+      "amsterdam", "poland", "romania", "ukraine", "sweden", "switzerland", "italy",
+      "india", "bangalore", "bengaluru", "hyderabad", "pune", "pakistan", "philippines",
+      "apac", "asia", "singapore", "japan", "australia", "new zealand", "israel",
+      "canada", "toronto", "vancouver", "latam", "latin america", "brazil", "mexico",
+      "argentina", "colombia", "africa", "nigeria"
+    ],
+    "local_terms": ["lakeland", "tampa", "orlando", "polk", "winter haven", "brandon",
+                    "plant city", "st. petersburg", "clearwater", "kissimmee"],
+    "remote_terms": ["remote", "anywhere", "work from home", "wfh", "distributed", "worldwide"]
+  },
+
+  "remotive_categories": ["software-dev"],
+  "jobicy_tags": ["java", "spring", "backend"],
+  "himalayas_queries": ["java", "spring boot"],
+  "wwr_categories": ["remote-back-end-programming-jobs", "remote-full-stack-programming-jobs"],
+  "greenhouse_boards": [
+    "stripe", "robinhood", "affirm", "brex", "chime", "coinbase", "sofi", "toast",
+    "gusto", "marqeta", "carta", "twilio", "datadog", "mongodb", "elastic", "gitlab",
+    "okta", "airbnb", "lyft", "pinterest", "dropbox", "instacart", "databricks"
   ],
-  "min_score": 40,
-  "auto_approve_score": 65,
-  "max_age_days": 14,
-  "target_salary": 150000,
-  "remote_required": true,
-  "sources": ["dice", "roberthalf", "remotive", "arbeitnow", "jobot"],
+  "lever_boards": ["plaid", "palantir", "spotify"],
+  "jobot_query": "java developer",
+
+  "keywords": ["senior java engineer", "spring boot", "backend engineer", "java developer"],
   "location": "Remote",
+  "remote_required": true,
+  "target_salary": 150000,
   "min_salary": 0,
+  "muse_categories": ["Engineering"],
+
   "headless": true,
   "resume_url": "https://leadtrade.app/doctor",
   "portfolio_url": "https://leadtrade.app",
   "notable_projects": [
     "leadtrade.app — a B2B lead generation SaaS platform I designed and built end-to-end"
   ],
-  "remotive_categories": ["software-dev", "backend", "fullstack"],
-  "muse_categories": ["Engineering"],
   "apply_delay_min": 5,
   "apply_delay_max": 12
 }

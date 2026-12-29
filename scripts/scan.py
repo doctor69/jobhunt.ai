@@ -1,18 +1,35 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 """
-Job scanner — fetches jobs from multiple free APIs, scores them against
-keywords in config.json, and writes results to data/jobs.json.
-Runs every 6 hrs via GitHub Actions.
+Job scanner: fetches jobs from free job boards and company career pages,
+scores them against the candidate profile in config/config.json, and writes
+the results to data/jobs.json (plus a run summary in data/scan_meta.json).
+Runs every 6 hours via GitHub Actions.
+
+Scoring (max 100), all weights live in config.json:
+  Role gate     : the title must read as a software engineering role the
+                  candidate targets (backend / Java / full stack / platform /
+                  staff ...) and must not hit an excluded term (junior,
+                  manager, frontend-only, other-stack titles ...). Fail -> 0.
+  Location gate : US-eligible remote, or within the local commute area.
+                  Jobs restricted to other countries -> 0.
+  Base          : +25 for passing both gates
+  Skills        : weighted skill matches (Java, Spring Boot, Kafka ...),
+                  capped at skills_cap
+  Seniority     : +10 for senior / staff / lead / principal titles
+  Location      : +20 remote (US-eligible)  |  +10 local hybrid/onsite
+  Salary        : +10 / +7 / +4 by tier, -10 when the top of the range is low
 """
 
-import asyncio
 import concurrent.futures
-import json
+import asyncio
 import hashlib
+import html as _html
+import json
 import os
+import re
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
@@ -21,12 +38,19 @@ ROOT = Path(__file__).parent.parent
 DATA_DIR = ROOT / "data"
 CONFIG_PATH = ROOT / "config" / "config.json"
 JOBS_PATH = DATA_DIR / "jobs.json"
+META_PATH = DATA_DIR / "scan_meta.json"
+
+DESC_LIMIT = 2500  # characters of plain-text description kept per job
+
+# Statuses set by apply.py or by hand that the scanner must never drop or change
+FINAL_STATUSES = {"applied", "rejected", "failed", "error", "skipped"}
 
 
 def _run_playwright(coro):
     """Run a Playwright coroutine in a dedicated thread with its own event loop."""
     with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
         return pool.submit(asyncio.run, coro).result()
+
 
 HEADERS = {
     "User-Agent": (
@@ -59,110 +83,488 @@ def make_id(url: str, title: str, company: str) -> str:
     return hashlib.md5(raw.encode()).hexdigest()[:12]
 
 
-import re as _re
+def now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+# ── Text helpers ─────────────────────────────────────────────────────────────
+
+_TAG_RE = re.compile(r"<[^>]+>")
+_WS_RE = re.compile(r"\s+")
+
+
+def to_plain(text: str | None) -> str:
+    """HTML (possibly entity-escaped, as Greenhouse sends it) -> plain text."""
+    if not text:
+        return ""
+    s = _html.unescape(str(text))
+    if "<" in s:
+        s = re.sub(r"(?i)<\s*(br|/p|/li|/h\d|/div)\s*/?>", "\n", s)
+        s = _TAG_RE.sub(" ", s)
+        s = _html.unescape(s)
+    s = re.sub(r"[ \t\r\f\v]+", " ", s)
+    s = re.sub(r"\n\s*\n+", "\n", s)
+    return s.strip()
+
+
+def _norm(s: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", (s or "").lower()).strip()
+
+
+def _has_term(text: str, term: str) -> bool:
+    """Whole-word / whole-phrase match. Terms like '.net' or 'c++' are handled."""
+    t = term.lower().strip()
+    if not t:
+        return False
+    pat = re.escape(t)
+    left = r"(?<![a-z0-9])" if t[0].isalnum() else ""
+    right = r"(?![a-z0-9])" if t[-1].isalnum() else ""
+    return re.search(left + pat + right, text) is not None
+
+
+def _any_term(text: str, terms) -> str | None:
+    for t in terms or []:
+        if _has_term(text, t):
+            return t
+    return None
+
+
+def parse_date(value) -> datetime | None:
+    """Best-effort parse of the many date formats the boards use."""
+    if value in (None, ""):
+        return None
+    try:
+        if isinstance(value, (int, float)) or str(value).isdigit():
+            v = float(value)
+            if v > 1e12:  # milliseconds
+                v /= 1000
+            return datetime.fromtimestamp(v, tz=timezone.utc)
+        s = str(value).strip()
+        try:
+            d = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        except ValueError:
+            from email.utils import parsedate_to_datetime
+            d = parsedate_to_datetime(s)
+        if d.tzinfo is None:
+            d = d.replace(tzinfo=timezone.utc)
+        return d
+    except Exception:
+        return None
+
 
 def _extract_salary(text: str) -> int | None:
-    """Parse the first salary figure found in plain text."""
+    """Parse the first annual USD salary figure found in plain text."""
     patterns = [
-        r'\$\s*(\d{2,3})[kK]',                          # $120k
-        r'\$\s*(\d{2,3}),\d{3}',                        # $120,000
-        r'(\d{2,3})[kK]\s*[-–to]+\s*\$?(\d{2,3})[kK]', # 120K-150K
+        r'\$\s*(\d{2,3})\s*[kK]\b',                     # $120k
+        r'\$\s*(\d{2,3}),\d{3}\b',                      # $120,000
+        r'\b(\d{2,3})[kK]\s*[-–to]+\s*\$?(\d{2,3})[kK]', # 120K-150K
         r'USD\s+(\d{2,3})[kK]',                          # USD 120K
-        r'(\d{2,3}),\d{3}\s*[-–]',                      # 120,000-
     ]
     for pat in patterns:
-        m = _re.search(pat, text, _re.IGNORECASE)
+        m = re.search(pat, text, re.IGNORECASE)
         if m:
             val = int(m.group(1))
             return val * 1000 if val < 500 else val
     return None
 
 
+def _salary_num(v) -> int | None:
+    try:
+        if v in (None, "", 0, "0"):
+            return None
+        n = int(float(str(v).replace(",", "").replace("$", "")))
+        if n < 1000:  # "150" meaning 150k
+            n *= 1000
+        # Ignore hourly / monthly numbers that slipped through
+        return n if 30_000 <= n <= 1_000_000 else None
+    except Exception:
+        return None
+
+
+# ── Scoring ──────────────────────────────────────────────────────────────────
+
+DEFAULT_PROFILE = {
+    "role_nouns": ["engineer", "developer", "architect", "programmer", "swe", "sde"],
+    "role_qualifiers": [
+        "software", "backend", "back end", "back-end", "java", "jvm", "spring",
+        "full stack", "fullstack", "full-stack", "platform", "api", "apis",
+        "microservices", "microservice", "application", "applications", "cloud",
+        "server", "systems", "distributed", "integration", "integrations",
+        "payments", "fintech", "staff", "principal", "senior", "lead", "sr",
+    ],
+    "title_exclude": [],
+    "senior_terms": ["senior", "sr", "sr.", "staff", "lead", "principal", "iii", "iv"],
+    "skills": {"java": 15},
+    "skills_cap": 35,
+    "us_terms": ["united states", "usa", "us", "u.s.", "america", "americas",
+                 "north america", "anywhere", "worldwide", "global"],
+    "non_us_terms": [],
+    "local_terms": [],
+    "remote_terms": ["remote", "anywhere", "work from home", "wfh", "distributed",
+                     "worldwide"],
+}
+
+
+def _profile(config: dict) -> dict:
+    p = dict(DEFAULT_PROFILE)
+    p.update({k: v for k, v in (config.get("profile") or {}).items() if v is not None})
+    return p
+
+
+def classify_title(title: str, config: dict) -> tuple[bool, str]:
+    """Return (passes, reason) for the role gate on a job title."""
+    p = _profile(config)
+    t = _norm(title)
+    raw = (title or "").lower()
+    if not t:
+        return False, "empty title"
+    bad = _any_term(raw, p["title_exclude"])
+    if bad:
+        return False, f"title excludes '{bad}'"
+    if not _any_term(t, p["role_nouns"]):
+        return False, "not an engineering title"
+    if _any_term(raw, p["role_qualifiers"]) or _any_term(t, p["role_qualifiers"]):
+        return True, ""
+    # Bare titles like "Staff Engineer" or "Senior Developer II" are fine too
+    rest = t
+    for w in list(p["senior_terms"]) + list(p["role_nouns"]) + ["i", "ii", "iii", "iv", "v", "remote"]:
+        rest = re.sub(rf"(?<![a-z0-9]){re.escape(_norm(w))}(?![a-z0-9])", " ", rest)
+    if not rest.strip():
+        return True, ""
+    return False, "not a software role"
+
+
+def classify_location(job: dict, config: dict) -> str:
+    """
+    'remote'  : remote and open to US-based candidates
+    'local'   : on-site / hybrid inside the candidate's commute area
+    'no'      : anything else
+    """
+    p = _profile(config)
+    loc = (job.get("location") or "").lower()
+    title = (job.get("title") or "").lower()
+    remote_board = job.get("source") in set(config.get("remote_only_sources", []))
+    # Boards that mostly list jobs abroad: only count a job when it names the US
+    abroad_board = job.get("source") in set(config.get("non_us_sources", []))
+
+    is_remote = bool(job.get("remote_flag")) or remote_board \
+        or _any_term(loc, p["remote_terms"]) is not None \
+        or _has_term(title, "remote")
+
+    us_hit = _any_term(loc, p["us_terms"])
+    non_us_hit = _any_term(loc, p["non_us_terms"])
+    local_hit = _any_term(loc, p["local_terms"])
+
+    if abroad_board and not us_hit:
+        return "no"
+    if is_remote:
+        # A remote job explicitly limited to other countries is not usable
+        if non_us_hit and not us_hit:
+            return "no"
+        return "remote"
+    if local_hit and not non_us_hit:
+        return "local"
+    return "no"
+
+
 def score_job(job: dict, config: dict) -> dict:
-    """
-    Custom scoring scale (max 100):
-      Remote gate  : non-remote jobs score 0 when remote_required=true
-      Remote bonus : fully remote → +40 pts  |  hybrid → +15 pts
-      Salary tiers : $180k+ → +35  |  $150k → +30  |  $130k → +25
-                     $100k → +20   |  $80k  → +10   |  <$80k → +5
-      Keywords     : +5 per match, capped at 25 pts
-    """
-    text = " ".join([
-        job.get("title", ""),
-        job.get("description", ""),
-        job.get("tags", ""),
-    ]).lower()
-    loc = job.get("location", "").lower()
+    """Score a job in place and return it. Score 0 means 'not a fit'."""
+    p = _profile(config)
+    title = job.get("title", "") or ""
+    desc = to_plain(job.get("description", ""))
+    text = " ".join([title, desc, job.get("tags", "") or ""]).lower()
 
-    # ── Remote detection ──────────────────────────────────────────────────────
-    remote_words = {"remote", "anywhere", "work from home", "wfh", "fully remote",
-                    "100% remote", "remote-first", "distributed"}
-    hybrid_words = {"hybrid"}
+    job["remote"] = False
+    job["matched_keywords"] = []
+    job["fit_reason"] = ""
 
-    is_remote = any(w in loc for w in remote_words) or any(w in text for w in remote_words)
-    is_hybrid = (not is_remote) and (any(w in loc for w in hybrid_words) or "hybrid" in text)
-    is_onsite = not is_remote and not is_hybrid
-
-    # Hard gate: only fully remote jobs pass when remote_required=true
-    if config.get("remote_required", True) and not is_remote:
+    ok, why = classify_title(title, config)
+    if not ok:
         job["score"] = 0
-        job["matched_keywords"] = []
-        job["remote"] = False
+        job["fit_reason"] = why
         return job
 
-    score = 40  # fully remote baseline
+    where = classify_location(job, config)
+    job["work_mode"] = where
+    if where == "no":
+        job["score"] = 0
+        job["fit_reason"] = "location not US-remote or local"
+        return job
+    job["remote"] = where == "remote"
 
-    # ── Salary ────────────────────────────────────────────────────────────────
-    sal = job.get("salary_min") or _extract_salary(text)
-    if sal:
-        if sal >= 180_000:   score += 35
-        elif sal >= 150_000: score += 30
-        elif sal >= 130_000: score += 25
-        elif sal >= 100_000: score += 20
-        elif sal >= 80_000:  score += 10
-        else:                score += 5
-    job["salary_parsed"] = sal  # store so the dashboard can display it
+    score = 25
 
-    # ── Keywords ──────────────────────────────────────────────────────────────
-    matched = [kw for kw in config.get("keywords", []) if kw.lower() in text]
-    score += min(len(matched) * 5, 25)
-
-    job["score"] = min(score, 100)
+    # Skills
+    matched, pts = [], 0
+    for skill, weight in (p.get("skills") or {}).items():
+        if _has_term(text, skill):
+            matched.append(skill)
+            pts += int(weight)
+    score += min(pts, int(p.get("skills_cap", 35)))
     job["matched_keywords"] = matched
-    job["remote"] = is_remote
+
+    # Seniority
+    if _any_term(title.lower(), p["senior_terms"]):
+        score += 10
+
+    # Location
+    score += 20 if where == "remote" else 10
+
+    # Salary (annual USD)
+    sal_min = _salary_num(job.get("salary_min"))
+    sal_max = _salary_num(job.get("salary_max"))
+    sal = sal_min or sal_max or _extract_salary(text)
+    if sal:
+        if sal >= 150_000:   score += 10
+        elif sal >= 130_000: score += 7
+        elif sal >= 110_000: score += 4
+        top = sal_max or sal
+        if top < config.get("min_salary_floor", 90_000):
+            score -= 10
+    job["salary_parsed"] = sal
+
+    job["score"] = max(0, min(score, 100))
     return job
+
+
+_SALARY_RANGE_RE = re.compile(r"\$\s*([\d,]+)\s*(?:[-–]|to)\s*\$\s*([\d,]+)")
+
+
+def clean_jobot(job: dict) -> dict:
+    """
+    Jobot's search cards come back as one text blob:
+    "Senior Java Developer\n$140,000 - $170,000Tampa, FL Remote".
+    Split it into title, salary and location so scoring sees the real values.
+    """
+    if job.get("source") != "jobot":
+        return job
+    raw = job.get("title") or ""
+    lines = [x.strip() for x in raw.splitlines() if x.strip()]
+    if len(lines) <= 1 and "$" not in raw:
+        return job
+    title = lines[0] if lines else raw
+    rest = " ".join(lines[1:])
+    if "$" in title:  # salary glued onto the title line
+        title, _, tail = title.partition("$")
+        rest = "$" + tail + " " + rest
+    job["title"] = title.strip(" -|")
+    m = _SALARY_RANGE_RE.search(rest)
+    if m:
+        job["salary_min"] = _salary_num(m.group(1))
+        job["salary_max"] = _salary_num(m.group(2))
+        rest = rest[m.end():]
+    rest = rest.strip()
+    if rest:
+        job["location"] = rest
+        job["remote_flag"] = bool(re.search(r"(?i)\bremote\b", rest + " " + raw))
+    elif re.search(r"(?i)\bremote\b", raw):
+        job["remote_flag"] = True
+    return job
+
+
+def finalize(job: dict) -> dict:
+    """Normalize a freshly fetched job: plain-text description, timestamps."""
+    clean_jobot(job)
+    job["description"] = to_plain(job.get("description"))[:DESC_LIMIT]
+    job["title"] = (job.get("title") or "").strip()
+    job["company"] = (job.get("company") or "").strip() or "Unknown"
+    job.setdefault("tags", "")
+    job.setdefault("salary_min", None)
+    job.setdefault("salary_max", None)
+    job.setdefault("posted_at", "")
+    job.setdefault("status", "new")
+    job.setdefault("found_at", now_iso())
+    return job
+
+
+def _job(src: str, url: str, title: str, company: str, **kw) -> dict:
+    j = {
+        "id": make_id(url, title, company),
+        "title": title or "",
+        "company": company or "",
+        "url": url or "",
+        "source": src,
+        "status": "new",
+        "found_at": now_iso(),
+    }
+    j.update(kw)
+    return j
+
+
+def _get(url: str, **kw):
+    kw.setdefault("headers", HEADERS)
+    kw.setdefault("timeout", 25)
+    r = requests.get(url, **kw)
+    r.raise_for_status()
+    return r
 
 
 # ── Sources ──────────────────────────────────────────────────────────────────
 
 def fetch_remotive(config: dict) -> list[dict]:
+    """Remotive asks callers to keep requests rare, so one call per category."""
     jobs = []
-    categories = config.get("remotive_categories", ["software-dev"])
-    for cat in categories:
+    for cat in config.get("remotive_categories", ["software-dev"]):
         try:
-            url = f"https://remotive.com/api/remote-jobs?category={cat}&limit=50"
-            r = requests.get(url, headers=HEADERS, timeout=20)
-            r.raise_for_status()
+            r = _get("https://remotive.com/api/remote-jobs", params={"category": cat})
             for j in r.json().get("jobs", []):
-                jobs.append({
-                    "id": make_id(j["url"], j["title"], j["company_name"]),
-                    "title": j["title"],
-                    "company": j["company_name"],
-                    "location": j.get("candidate_required_location", "Remote"),
-                    "url": j["url"],
-                    "description": (j.get("description") or "")[:3000],
-                    "tags": " ".join(j.get("tags") or []),
-                    "salary_min": j.get("salary_min"),
-                    "salary_max": j.get("salary_max"),
-                    "posted_at": j.get("publication_date", ""),
-                    "source": "remotive",
-                    "status": "new",
-                    "found_at": datetime.now(timezone.utc).isoformat(),
-                })
+                jobs.append(_job(
+                    "remotive", j["url"], j["title"], j["company_name"],
+                    location=j.get("candidate_required_location") or "Remote",
+                    description=j.get("description") or "",
+                    tags=" ".join(j.get("tags") or []),
+                    salary_min=j.get("salary_min"), salary_max=j.get("salary_max"),
+                    posted_at=j.get("publication_date", ""),
+                    remote_flag=True,
+                ))
         except Exception as e:
             print(f"[remotive/{cat}] {e}", file=sys.stderr)
     return jobs
 
+
+def fetch_remoteok(config: dict) -> list[dict]:
+    jobs = []
+    try:
+        r = _get("https://remoteok.com/api")
+        for j in r.json():
+            if not isinstance(j, dict) or not j.get("position"):
+                continue  # first element is the API notice
+            url = j.get("url") or f"https://remoteok.com/remote-jobs/{j.get('id', '')}"
+            jobs.append(_job(
+                "remoteok", url, j.get("position", ""), j.get("company", ""),
+                location=j.get("location") or "Remote",
+                description=j.get("description") or "",
+                tags=" ".join(j.get("tags") or []),
+                salary_min=j.get("salary_min"), salary_max=j.get("salary_max"),
+                posted_at=j.get("date") or j.get("epoch", ""),
+                remote_flag=True,
+            ))
+    except Exception as e:
+        print(f"[remoteok] {e}", file=sys.stderr)
+    return jobs
+
+
+def fetch_jobicy(config: dict) -> list[dict]:
+    jobs = []
+    for tag in config.get("jobicy_tags", ["java"]):
+        try:
+            r = _get("https://jobicy.com/api/v2/remote-jobs",
+                     params={"count": 50, "geo": "usa", "tag": tag})
+            for j in r.json().get("jobs", []):
+                jobs.append(_job(
+                    "jobicy", j.get("url", ""), j.get("jobTitle", ""), j.get("companyName", ""),
+                    location=j.get("jobGeo") or "USA",
+                    description=j.get("jobDescription") or j.get("jobExcerpt") or "",
+                    tags=" ".join(j.get("jobIndustry") or []) if isinstance(j.get("jobIndustry"), list) else str(j.get("jobIndustry") or ""),
+                    salary_min=j.get("annualSalaryMin"), salary_max=j.get("annualSalaryMax"),
+                    posted_at=j.get("pubDate", ""),
+                    remote_flag=True,
+                ))
+        except Exception as e:
+            print(f"[jobicy/{tag}] {e}", file=sys.stderr)
+    return jobs
+
+
+def fetch_himalayas(config: dict) -> list[dict]:
+    jobs = []
+    for q in config.get("himalayas_queries", ["java"]):
+        try:
+            r = _get("https://himalayas.app/jobs/api/search", params={"q": q})
+            for j in r.json().get("jobs", []):
+                restr = j.get("locationRestrictions") or []
+                if isinstance(restr, list):
+                    restr = ", ".join(x if isinstance(x, str) else str(x.get("name", "")) for x in restr)
+                url = j.get("applicationLink") or j.get("guid") or ""
+                jobs.append(_job(
+                    "himalayas", url, j.get("title", ""), j.get("companyName", ""),
+                    location=f"Remote ({restr})" if restr else "Remote (Worldwide)",
+                    description=j.get("description") or j.get("excerpt") or "",
+                    tags=" ".join(j.get("categories") or []) if isinstance(j.get("categories"), list) else "",
+                    salary_min=j.get("minSalary"), salary_max=j.get("maxSalary"),
+                    posted_at=j.get("pubDate", ""),
+                    remote_flag=True,
+                ))
+        except Exception as e:
+            print(f"[himalayas/{q}] {e}", file=sys.stderr)
+    return jobs
+
+
+def fetch_weworkremotely(config: dict) -> list[dict]:
+    from bs4 import BeautifulSoup
+    jobs = []
+    for cat in config.get("wwr_categories", ["remote-back-end-programming-jobs"]):
+        try:
+            r = _get(f"https://weworkremotely.com/categories/{cat}.rss")
+            soup = BeautifulSoup(r.content, "xml")
+            for it in soup.find_all("item"):
+                raw_title = (it.title.get_text(strip=True) if it.title else "")
+                company, _, title = raw_title.partition(":")
+                if not title:
+                    company, title = "", raw_title
+                region = it.find("region")
+                link = it.link.get_text(strip=True) if it.link else ""
+                jobs.append(_job(
+                    "weworkremotely", link, title.strip(), company.strip(),
+                    location=f"Remote ({region.get_text(strip=True)})" if region else "Remote",
+                    description=it.description.get_text() if it.description else "",
+                    posted_at=it.pubDate.get_text(strip=True) if it.pubDate else "",
+                    remote_flag=True,
+                ))
+        except Exception as e:
+            print(f"[weworkremotely/{cat}] {e}", file=sys.stderr)
+    return jobs
+
+
+def fetch_greenhouse(config: dict) -> list[dict]:
+    """Company career boards hosted on Greenhouse (public job-board API)."""
+    jobs = []
+    for board in config.get("greenhouse_boards", []):
+        try:
+            r = _get(f"https://boards-api.greenhouse.io/v1/boards/{board}/jobs",
+                     params={"content": "true"}, timeout=40)
+            data = r.json()
+            for j in data.get("jobs", []):
+                # Skip early on title so we don't carry thousands of postings
+                if not classify_title(j.get("title", ""), config)[0]:
+                    continue
+                company = j.get("company_name") or board.replace("-", " ").title()
+                jobs.append(_job(
+                    "greenhouse", j.get("absolute_url", ""), j.get("title", ""), company,
+                    location=(j.get("location") or {}).get("name", ""),
+                    description=j.get("content") or "",
+                    posted_at=j.get("first_published") or j.get("updated_at", ""),
+                ))
+        except Exception as e:
+            print(f"[greenhouse/{board}] {e}", file=sys.stderr)
+    return jobs
+
+
+def fetch_lever(config: dict) -> list[dict]:
+    """Company career boards hosted on Lever (public postings API)."""
+    jobs = []
+    for co in config.get("lever_boards", []):
+        try:
+            r = _get(f"https://api.lever.co/v0/postings/{co}", params={"mode": "json"}, timeout=40)
+            for j in r.json():
+                if not classify_title(j.get("text", ""), config)[0]:
+                    continue
+                cats = j.get("categories") or {}
+                locs = cats.get("allLocations") or [cats.get("location") or ""]
+                sr = j.get("salaryRange") or {}
+                jobs.append(_job(
+                    "lever", j.get("hostedUrl", ""), j.get("text", ""), co.replace("-", " ").title(),
+                    location=", ".join(x for x in locs if x),
+                    description=j.get("descriptionPlain") or j.get("description") or "",
+                    salary_min=sr.get("min"), salary_max=sr.get("max"),
+                    posted_at=j.get("createdAt", ""),
+                    remote_flag=(j.get("workplaceType") == "remote"),
+                ))
+        except Exception as e:
+            print(f"[lever/{co}] {e}", file=sys.stderr)
+    return jobs
+
+
+# ── Older sources (kept selectable from config.json "sources") ────────────────
 
 def fetch_arbeitnow(config: dict) -> list[dict]:
     jobs = []
@@ -380,6 +782,7 @@ def fetch_roberthalf(config: dict) -> list[dict]:
     return jobs
 
 
+
 # ── Jobot ─────────────────────────────────────────────────────────────────────
 
 def fetch_jobot(config: dict) -> list[dict]:
@@ -471,7 +874,7 @@ async def _fetch_jobot_playwright(config: dict, headless: bool = True, slow_mo: 
 
         # ── Search ────────────────────────────────────────────────────────────
         # Use a short, clean query — Jobot fails to match long keyword strings
-        short_query = (keywords[0] if keywords else "senior software engineer").replace(" ", "+")
+        short_query = config.get("jobot_query", "java developer").replace(" ", "+")
         try:
             search_url = f"https://jobot.com/search?q={short_query}&l=Remote"
             await page.goto(search_url, wait_until="domcontentloaded", timeout=30000)
@@ -571,13 +974,32 @@ async def _fetch_jobot_playwright(config: dict, headless: bool = True, slow_mo: 
 
 SOURCE_MAP = {
     "remotive": fetch_remotive,
+    "remoteok": fetch_remoteok,
+    "jobicy": fetch_jobicy,
+    "himalayas": fetch_himalayas,
+    "weworkremotely": fetch_weworkremotely,
+    "greenhouse": fetch_greenhouse,
+    "lever": fetch_lever,
+    "jobot": fetch_jobot,
+    # Older sources, off by default (see README)
     "arbeitnow": fetch_arbeitnow,
     "themuse": fetch_themuse,
     "dice": fetch_dice,
     "ziprecruiter": fetch_ziprecruiter,
     "roberthalf": fetch_roberthalf,
-    "jobot": fetch_jobot,
 }
+
+
+def _dedupe_key(job: dict) -> str:
+    return _norm(job.get("title", "")) + "|" + _norm(job.get("company", ""))
+
+
+def _is_fresh(job: dict, cutoff: datetime) -> bool:
+    posted = parse_date(job.get("posted_at"))
+    if posted:
+        return posted >= cutoff
+    found = parse_date(job.get("found_at"))
+    return found is None or found >= cutoff
 
 
 def main():
@@ -585,68 +1007,112 @@ def main():
     config = load_config()
     existing = load_existing_jobs()
 
+    min_score = config.get("min_score", 55)
+    auto_approve_score = config.get("auto_approve_score", 80)
+    max_age_days = config.get("max_age_days", 21)
+    cutoff = datetime.now(timezone.utc) - timedelta(days=max_age_days)
+
+    # ── Fetch every source in parallel ───────────────────────────────────────
+    sources = [s for s in config.get("sources", list(SOURCE_MAP)) if s in SOURCE_MAP]
+    for s in config.get("sources", []):
+        if s not in SOURCE_MAP:
+            print(f"[warn] Unknown source: {s}", file=sys.stderr)
+
+    per_source: dict[str, dict] = {s: {"fetched": 0, "kept": 0} for s in sources}
     raw_jobs: list[dict] = []
-    for src in config.get("sources", list(SOURCE_MAP.keys())):
-        fn = SOURCE_MAP.get(src)
-        if fn:
-            print(f"Fetching from {src}…")
-            raw_jobs.extend(fn(config))
-        else:
-            print(f"[warn] Unknown source: {src}", file=sys.stderr)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        futures = {pool.submit(SOURCE_MAP[s], config): s for s in sources}
+        for fut in concurrent.futures.as_completed(futures):
+            src = futures[fut]
+            try:
+                got = fut.result() or []
+            except Exception as e:
+                print(f"[{src}] failed: {e}", file=sys.stderr)
+                got = []
+            per_source[src]["fetched"] = len(got)
+            print(f"Fetched {len(got):4d} from {src}")
+            raw_jobs.extend(got)
 
-    auto_approve_score = config.get("auto_approve_score", 65)
-    max_age_days = config.get("max_age_days", 14)
-    cutoff = datetime.now(timezone.utc) - __import__("datetime").timedelta(days=max_age_days)
-
-    # Drop jobs older than max_age_days; always keep applied ones for records
-    before = len(existing)
-    existing = {
-        jid: j for jid, j in existing.items()
-        if j.get("status") == "applied"
-        or not j.get("found_at")
-        or datetime.fromisoformat(j["found_at"]).replace(tzinfo=timezone.utc) >= cutoff
-    }
-    expired = before - len(existing)
-    if expired:
-        print(f"Pruned {expired} job(s) older than {max_age_days} days")
-
-    added = approved = 0
-
-    for job in raw_jobs:
-        job = score_job(job, config)
-        if job["score"] < config.get("min_score", 30):
+    # ── Re-score what we already have with the current profile ──────────────
+    # Keeps the list honest when config.json changes. Jobs the candidate has
+    # acted on (applied / rejected / failed ...) are always kept as records.
+    kept: dict[str, dict] = {}
+    dropped_old = dropped_fit = 0
+    for jid, j in existing.items():
+        if j.get("status") in FINAL_STATUSES:
+            kept[jid] = j
             continue
-        if job["id"] not in existing:
-            # Auto-approve high-scoring new jobs so apply.py picks them up
-            # immediately without any manual step
-            if job["score"] >= auto_approve_score:
-                job["status"] = "approved"
-                approved += 1
-            existing[job["id"]] = job
-            added += 1
-        else:
-            # Refresh score/keywords but never downgrade a status the user
-            # (or a previous run) has already set to applied/rejected
-            prev = existing[job["id"]]
-            prev["score"] = job["score"]
-            prev["matched_keywords"] = job["matched_keywords"]
-            prev["remote"] = job.get("remote", prev.get("remote"))
-            prev["salary_parsed"] = job.get("salary_parsed")
-            # If score just crossed the threshold and job is still 'new', approve it
-            if prev.get("status") == "new" and job["score"] >= auto_approve_score:
-                prev["status"] = "approved"
-                approved += 1
+        if not _is_fresh(j, cutoff):
+            dropped_old += 1
+            continue
+        j["description"] = to_plain(j.get("description"))[:DESC_LIMIT]
+        clean_jobot(j)
+        score_job(j, config)
+        if j["score"] < min_score:
+            dropped_fit += 1
+            continue
+        j["status"] = "approved" if j["score"] >= auto_approve_score else "new"
+        kept[jid] = j
 
-    all_jobs = sorted(
-        existing.values(),
-        key=lambda j: (-j["score"], j.get("found_at", "")),
-    )
+    seen_keys = {_dedupe_key(j) for j in kept.values()}
+
+    # ── Add new jobs ─────────────────────────────────────────────────────────
+    added = approved = 0
+    for job in raw_jobs:
+        job = finalize(job)
+        if not job["url"] or not _is_fresh(job, cutoff):
+            continue
+        score_job(job, config)
+        if job["score"] < min_score:
+            continue
+        if job["id"] in kept:
+            prev = kept[job["id"]]
+            if prev.get("status") not in FINAL_STATUSES:
+                for k in ("score", "matched_keywords", "remote", "work_mode",
+                          "salary_parsed", "fit_reason"):
+                    prev[k] = job.get(k)
+            continue
+        key = _dedupe_key(job)
+        if key in seen_keys:
+            continue  # same role already listed from another board
+        seen_keys.add(key)
+        if job["score"] >= auto_approve_score:
+            job["status"] = "approved"
+            approved += 1
+        kept[job["id"]] = job
+        added += 1
+        per_source.setdefault(job["source"], {"fetched": 0, "kept": 0})
+
+    for j in kept.values():
+        s = j.get("source")
+        if s in per_source and j.get("status") not in FINAL_STATUSES:
+            per_source[s]["kept"] += 1
+
+    all_jobs = sorted(kept.values(), key=lambda j: (-j.get("score", 0), j.get("found_at", "")))
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     with open(JOBS_PATH, "w") as f:
-        json.dump(all_jobs, f, indent=2)
+        json.dump(all_jobs, f, indent=1)
 
-    print(f"=== Done: {added} new | {approved} auto-approved | {expired} expired | {len(all_jobs)} total ===")
+    meta = {
+        "scanned_at": now_iso(),
+        "added": added,
+        "auto_approved": approved,
+        "dropped_old": dropped_old,
+        "dropped_not_a_fit": dropped_fit,
+        "total": len(all_jobs),
+        "min_score": min_score,
+        "auto_approve_score": auto_approve_score,
+        "max_age_days": max_age_days,
+        "sources": per_source,
+    }
+    with open(META_PATH, "w") as f:
+        json.dump(meta, f, indent=1)
+
+    print(f"=== Done: {added} new | {approved} auto-approved | "
+          f"{dropped_old} too old | {dropped_fit} not a fit | {len(all_jobs)} total ===")
+    for s, c in sorted(per_source.items()):
+        print(f"    {s:15s} fetched {c['fetched']:4d}  listed {c['kept']:4d}")
 
 
 if __name__ == "__main__":

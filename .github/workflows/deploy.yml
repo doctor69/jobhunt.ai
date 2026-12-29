@@ -5,6 +5,9 @@ on:
     workflows: ["Scan Jobs", "Apply to Jobs"]
     types: [completed]
     branches: [main]
+  push:
+    branches: [main]
+    paths: ["docs/**", ".github/workflows/deploy.yml"]
   workflow_dispatch:
 
 permissions:
@@ -18,33 +21,47 @@ concurrency:
 
 jobs:
   deploy:
-    # Only deploy when the triggering workflow succeeded (or on manual dispatch)
+    # Only deploy when the triggering workflow succeeded (or on push / manual run)
     if: >
-      github.event_name == 'workflow_dispatch' ||
+      github.event_name != 'workflow_run' ||
       github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy_retry.outputs.page_url }}
 
     steps:
-      - name: Wait 5 minutes for data to settle
-        if: github.event_name == 'workflow_run'
-        run: sleep 300
-
-      - uses: actions/checkout@v4
+      # Always take the newest main, which holds the data the scan just pushed.
+      # (This replaces the old 5-minute "let data settle" sleep.)
+      - uses: actions/checkout@v5
+        with:
+          ref: main
 
       - name: Copy data into docs for Pages
         run: |
           mkdir -p docs/data
           cp data/jobs.json    docs/data/jobs.json
           cp data/applied.json docs/data/applied.json
+          if [ -f data/scan_meta.json ]; then cp data/scan_meta.json docs/data/scan_meta.json; fi
 
-      - uses: actions/configure-pages@v4
+      - uses: actions/configure-pages@v5
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: ./docs
 
+      # The Pages artifact is sometimes not visible to deploy-pages right after
+      # upload ("No artifacts named github-pages were found"). That flake is
+      # what failed 9 runs between Nov 24 and Dec 17, so wait and try once
+      # more instead of failing the whole run.
       - id: deploy
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Wait before retrying deploy
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 45
+
+      - id: deploy_retry
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
