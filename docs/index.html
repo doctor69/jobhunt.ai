@@ -181,6 +181,22 @@
     /* ── Toast ── */
     .toast { left: 16px; right: 16px; bottom: 16px; }
   }
+  /* ── Added: scan summary, fit details, pager ── */
+  .profile-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px; font-size: 13px; color: var(--muted); }
+  .profile-bar strong { color: var(--text); font-weight: 600; }
+  .source-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .source-pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); color: var(--muted); }
+  .source-pill.zero { opacity: .5; }
+  .chip.local { background: #2a2140; color: #c4b5fd; font-weight: 600; }
+  .chip.age { background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+  .chip.skill { background: #13283a; color: #7dd3fc; }
+  .job-title a { color: inherit; text-decoration: none; }
+  .job-title a:hover { text-decoration: underline; }
+  .more-wrap { text-align: center; margin: 18px 0 8px; }
+  .btn-more { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 8px 18px; border-radius: 7px; cursor: pointer; font-size: 13px; }
+  .btn-more:hover { border-color: var(--accent); }
+  .score-big { font-size: 18px; font-weight: 700; min-width: 44px; text-align: right; }
+  @media (max-width: 600px) { .profile-bar { font-size: 12px; } .score-big { font-size: 15px; min-width: 34px; } }
 </style>
 </head>
 <body>
@@ -188,7 +204,7 @@
 <header>
   <div>
     <h1>JobHunt.ai</h1>
-    <div class="subtitle">Automated job hunting &amp; application tracker</div>
+    <div class="subtitle">Senior Java &amp; Spring Boot roles, US remote or Tampa Bay, scanned every 6 hours</div>
   </div>
   <div class="spacer"></div>
   <div class="last-updated" id="lastUpdated">Loading…</div>
@@ -196,13 +212,18 @@
 </header>
 
 <main>
+  <div class="profile-bar" id="profileBar">
+    <span>Looking for <strong>senior / staff backend, Java, full stack and platform roles</strong> that are remote in the US or near Lakeland, FL.</span>
+    <div class="source-list" id="sourceList"></div>
+  </div>
+
   <!-- Stats -->
   <div class="stats" id="stats">
-    <div class="stat new"><div class="val" id="sNew">–</div><div class="lbl">New Jobs</div></div>
-    <div class="stat approved"><div class="val" id="sApproved">–</div><div class="lbl">Approved</div></div>
+    <div class="stat new"><div class="val" id="sNew">–</div><div class="lbl">To review</div></div>
+    <div class="stat approved"><div class="val" id="sApproved">–</div><div class="lbl">Strong matches</div></div>
+    <div class="stat"><div class="val" id="sJava">–</div><div class="lbl">Mention Java</div></div>
+    <div class="stat"><div class="val" id="sWeek">–</div><div class="lbl">Found this week</div></div>
     <div class="stat applied"><div class="val" id="sApplied">–</div><div class="lbl">Applied</div></div>
-    <div class="stat"><div class="val" id="sTotal">–</div><div class="lbl">Total Tracked</div></div>
-    <div class="stat rejected"><div class="val" id="sRejected">–</div><div class="lbl">Rejected</div></div>
   </div>
 
   <!-- Tabs -->
@@ -214,33 +235,34 @@
   <!-- Jobs Tab -->
   <div id="jobsTab">
     <div class="filters">
-      <input type="text" id="search" placeholder="Search title, company…" oninput="renderJobs()" />
-      <select id="statusFilter" onchange="renderJobs()">
-        <option value="">All Statuses</option>
-        <option value="new">New</option>
-        <option value="approved">Approved</option>
+      <input type="text" id="search" placeholder="Search title, company, skill…" oninput="resetAndRender()" />
+      <select id="statusFilter" onchange="resetAndRender()">
+        <option value="">All statuses</option>
+        <option value="approved">Strong matches</option>
+        <option value="new">To review</option>
         <option value="applied">Applied</option>
         <option value="rejected">Rejected</option>
         <option value="failed">Failed</option>
       </select>
-      <select id="sourceFilter" onchange="renderJobs()">
-        <option value="">All Sources</option>
-        <option value="remotive">Remotive</option>
-        <option value="arbeitnow">Arbeitnow</option>
-        <option value="themuse">The Muse</option>
+      <select id="modeFilter" onchange="resetAndRender()">
+        <option value="">Remote or local</option>
+        <option value="remote">Remote only</option>
+        <option value="local">Tampa Bay area</option>
       </select>
-      <select id="salaryFilter" onchange="renderJobs()">
-        <option value="">Any Salary</option>
-        <option value="80">$80k+</option>
+      <select id="sourceFilter" onchange="resetAndRender()">
+        <option value="">All sources</option>
+      </select>
+      <select id="salaryFilter" onchange="resetAndRender()">
+        <option value="">Any salary</option>
         <option value="100">$100k+</option>
         <option value="130">$130k+</option>
         <option value="150">$150k+</option>
         <option value="180">$180k+</option>
       </select>
-      <select id="sortBy" onchange="renderJobs()">
-        <option value="score">Sort: Score</option>
-        <option value="salary">Sort: Salary</option>
+      <select id="sortBy" onchange="resetAndRender()">
+        <option value="score">Sort: Best fit</option>
         <option value="date">Sort: Newest</option>
+        <option value="salary">Sort: Salary</option>
         <option value="company">Sort: Company</option>
       </select>
       <button class="clear-btn" onclick="clearFilters()">Clear</button>
@@ -252,6 +274,9 @@
 
     <div id="jobsList" class="jobs-list">
       <div class="loading"><div class="spinner"></div>Loading jobs…</div>
+    </div>
+    <div class="more-wrap" id="moreWrap" style="display:none">
+      <button class="btn-more" onclick="showMore()">Show more</button>
     </div>
   </div>
 
@@ -266,15 +291,87 @@
 <div class="toast" id="toast"></div>
 
 <script>
-// ── State ─────────────────────────────────────────────────────────────────────
+// ── State ────────────────────────────────────────────────────────────────────
 let allJobs = [];
 let allApplied = [];
+let scanMeta = null;
+const PAGE = 40;
+let shown = PAGE;
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// Only allow real web links in href attributes
+function safeUrl(u) {
+  try {
+    const url = new URL(String(u || ''), location.href);
+    return (url.protocol === 'https:' || url.protocol === 'http:') ? url.href : '#';
+  } catch (_) { return '#'; }
+}
+
+// Descriptions are plain text from the scanner; older entries may still hold
+// HTML. DOMParser builds an inert document, so nothing in it runs or loads.
+function plainText(s) {
+  s = String(s || '');
+  if (!s.includes('<')) return s;
+  return new DOMParser().parseFromString(s, 'text/html').body.textContent || '';
+}
+
+function initials(name) {
+  return (name || '?').split(/\s+/).filter(Boolean).map(w => w[0]).join('').toUpperCase().slice(0, 2) || '?';
+}
+
+function scoreColor(s) {
+  if (s >= 80) return '#22c55e';
+  if (s >= 65) return '#eab308';
+  return '#8892a4';
+}
+
+function jobDate(j) {
+  const raw = j.posted_at;
+  let d = null;
+  if (raw !== undefined && raw !== null && raw !== '') {
+    const n = Number(raw);
+    d = isNaN(n) ? new Date(raw) : new Date(n > 1e12 ? n : n * 1000);
+    if (isNaN(d)) d = null;
+  }
+  if (!d && j.found_at) d = new Date(j.found_at);
+  return d && !isNaN(d) ? d : null;
+}
+
+function ageLabel(d) {
+  if (!d) return '';
+  const days = Math.floor((Date.now() - d.getTime()) / 86400000);
+  if (days <= 0) return 'today';
+  if (days === 1) return '1 day ago';
+  return days + ' days ago';
+}
+
+function salaryLabel(j) {
+  const lo = j.salary_min || j.salary_parsed;
+  const hi = j.salary_max;
+  const k = n => '$' + Math.round(n / 1000) + 'k';
+  if (lo && hi && hi > lo) return k(lo) + '–' + k(hi);
+  if (lo) return k(lo);
+  if (hi) return 'up to ' + k(hi);
+  return '';
+}
+
+function sourceName(s) {
+  return ({ remotive: 'Remotive', remoteok: 'RemoteOK', jobicy: 'Jobicy', himalayas: 'Himalayas',
+    weworkremotely: 'We Work Remotely', greenhouse: 'Company sites (Greenhouse)',
+    lever: 'Company sites (Lever)', jobot: 'Jobot', arbeitnow: 'Arbeitnow', themuse: 'The Muse',
+    dice: 'Dice', ziprecruiter: 'ZipRecruiter', roberthalf: 'Robert Half' })[s] || s || 'unknown';
+}
 
 // ── Data loading ──────────────────────────────────────────────────────────────
 async function tryFetch(paths) {
   for (const p of paths) {
     try {
-      const r = await fetch(p);
+      const r = await fetch(p, { cache: 'no-store' });
       if (r.ok) return r.json();
     } catch (_) {}
   }
@@ -284,42 +381,68 @@ async function tryFetch(paths) {
 async function loadData() {
   const rb = document.getElementById('refreshBtn');
   if (rb) { rb.style.animation = 'spin .6s linear infinite'; rb.disabled = true; }
-  const [jobs, applied] = await Promise.all([
-
-    tryFetch(['data/jobs.json', '../data/jobs.json', './data/jobs.json']),
-    tryFetch(['data/applied.json', '../data/applied.json', './data/applied.json']),
+  const [jobs, applied, meta] = await Promise.all([
+    tryFetch(['data/jobs.json', '../data/jobs.json']),
+    tryFetch(['data/applied.json', '../data/applied.json']),
+    tryFetch(['data/scan_meta.json', '../data/scan_meta.json']),
   ]);
 
-  allJobs = (jobs || []).map(j => ({ ...j, status: j.status || 'new' }));
+  allJobs = (jobs || []).map(j => ({ ...j, status: j.status || 'new', _date: jobDate(j) }));
   allApplied = applied || [];
+  scanMeta = meta;
 
   if (rb) { rb.style.animation = ''; rb.disabled = false; }
+  fillSourceFilter();
+  renderMeta();
   updateStats();
   renderJobs();
   renderApplied();
-
-  const dates = allJobs.map(j => j.found_at).filter(Boolean).sort();
-  if (dates.length) {
-    const d = new Date(dates[dates.length - 1]);
-    document.getElementById('lastUpdated').textContent =
-      'Updated ' + d.toLocaleDateString() + ' ' + d.toLocaleTimeString();
-  } else {
-    document.getElementById('lastUpdated').textContent = '';
-  }
 }
 
-// ── Stats ─────────────────────────────────────────────────────────────────────
+function renderMeta() {
+  const el = document.getElementById('lastUpdated');
+  let when = scanMeta && scanMeta.scanned_at ? new Date(scanMeta.scanned_at) : null;
+  if (!when) {
+    const dates = allJobs.map(j => j.found_at).filter(Boolean).sort();
+    if (dates.length) when = new Date(dates[dates.length - 1]);
+  }
+  el.textContent = when ? 'Last scan ' + when.toLocaleDateString() + ' ' +
+    when.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+
+  const list = document.getElementById('sourceList');
+  const src = (scanMeta && scanMeta.sources) || {};
+  list.innerHTML = Object.keys(src).sort().map(s => {
+    const c = src[s] || {};
+    return `<span class="source-pill ${c.kept ? '' : 'zero'}" title="${esc(c.fetched || 0)} fetched last scan">${esc(sourceName(s))}: ${esc(c.kept || 0)}</span>`;
+  }).join('');
+}
+
+function fillSourceFilter() {
+  const sel = document.getElementById('sourceFilter');
+  const cur = sel.value;
+  const sources = [...new Set(allJobs.map(j => j.source).filter(Boolean))].sort();
+  sel.innerHTML = '<option value="">All sources</option>' +
+    sources.map(s => `<option value="${esc(s)}">${esc(sourceName(s))}</option>`).join('');
+  if (sources.includes(cur)) sel.value = cur;
+}
+
+// ── Stats ────────────────────────────────────────────────────────────────────
 function updateStats() {
-  const counts = { new: 0, approved: 0, applied: 0, rejected: 0, failed: 0 };
+  const counts = {};
   allJobs.forEach(j => { counts[j.status] = (counts[j.status] || 0) + 1; });
+  const weekAgo = Date.now() - 7 * 86400000;
   document.getElementById('sNew').textContent = counts.new || 0;
   document.getElementById('sApproved').textContent = counts.approved || 0;
-  document.getElementById('sApplied').textContent = (counts.applied || 0) + allApplied.filter(a => a.status === 'applied').length;
-  document.getElementById('sTotal').textContent = allJobs.length;
-  document.getElementById('sRejected').textContent = counts.rejected || 0;
+  document.getElementById('sJava').textContent =
+    allJobs.filter(j => (j.matched_keywords || []).includes('java')).length;
+  document.getElementById('sWeek').textContent =
+    allJobs.filter(j => j.found_at && new Date(j.found_at).getTime() >= weekAgo).length;
+  const appliedIds = new Set(allApplied.filter(a => a.status === 'applied').map(a => a.id));
+  allJobs.filter(j => j.status === 'applied').forEach(j => appliedIds.add(j.id));
+  document.getElementById('sApplied').textContent = appliedIds.size;
 }
 
-// ── Tabs ──────────────────────────────────────────────────────────────────────
+// ── Tabs ─────────────────────────────────────────────────────────────────────
 function switchTab(tab) {
   document.querySelectorAll('.tab').forEach((t, i) => {
     t.classList.toggle('active', (i === 0 && tab === 'jobs') || (i === 1 && tab === 'applied'));
@@ -328,142 +451,109 @@ function switchTab(tab) {
   document.getElementById('appliedTab').style.display = tab === 'applied' ? '' : 'none';
 }
 
-// ── Filters ───────────────────────────────────────────────────────────────────
+// ── Filters ──────────────────────────────────────────────────────────────────
 function clearFilters() {
-  document.getElementById('search').value = '';
-  document.getElementById('statusFilter').value = '';
-  document.getElementById('sourceFilter').value = '';
-  document.getElementById('salaryFilter').value = '';
+  ['search', 'statusFilter', 'modeFilter', 'sourceFilter', 'salaryFilter'].forEach(id =>
+    document.getElementById(id).value = '');
   document.getElementById('sortBy').value = 'score';
-  renderJobs();
+  resetAndRender();
 }
 
+function resetAndRender() { shown = PAGE; renderJobs(); }
+function showMore() { shown += PAGE; renderJobs(); }
+
 function getFiltered() {
-  const q = document.getElementById('search').value.toLowerCase();
+  const q = document.getElementById('search').value.toLowerCase().trim();
   const status = document.getElementById('statusFilter').value;
+  const mode = document.getElementById('modeFilter').value;
   const source = document.getElementById('sourceFilter').value;
   const minSal = parseInt(document.getElementById('salaryFilter').value || '0', 10) * 1000;
   const sort = document.getElementById('sortBy').value;
 
   let jobs = allJobs.filter(j => {
-    if (q && !(j.title + ' ' + j.company).toLowerCase().includes(q)) return false;
+    if (q) {
+      const hay = [j.title, j.company, j.location, (j.matched_keywords || []).join(' ')].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
     if (status && j.status !== status) return false;
+    if (mode === 'remote' && !j.remote) return false;
+    if (mode === 'local' && j.work_mode !== 'local') return false;
     if (source && j.source !== source) return false;
     if (minSal) {
-      const sal = j.salary_parsed || j.salary_min || 0;
+      const sal = Math.max(j.salary_max || 0, j.salary_parsed || 0, j.salary_min || 0);
       if (sal < minSal) return false;
     }
     return true;
   });
 
-  if (sort === 'score') jobs.sort((a, b) => (b.score || 0) - (a.score || 0));
-  else if (sort === 'salary') jobs.sort((a, b) => {
-    const sa = b.salary_parsed || b.salary_min || 0;
-    const sb = a.salary_parsed || a.salary_min || 0;
-    return sa - sb;
-  });
-  else if (sort === 'date') jobs.sort((a, b) => (b.found_at || '') > (a.found_at || '') ? 1 : -1);
-  else if (sort === 'company') jobs.sort((a, b) => a.company.localeCompare(b.company));
-
+  const salOf = j => j.salary_parsed || j.salary_min || j.salary_max || 0;
+  if (sort === 'score') jobs.sort((a, b) => (b.score || 0) - (a.score || 0) || ((b._date || 0) - (a._date || 0)));
+  else if (sort === 'salary') jobs.sort((a, b) => salOf(b) - salOf(a));
+  else if (sort === 'date') jobs.sort((a, b) => (b._date || 0) - (a._date || 0));
+  else if (sort === 'company') jobs.sort((a, b) => String(a.company).localeCompare(String(b.company)));
   return jobs;
 }
 
-// ── Job rendering ─────────────────────────────────────────────────────────────
-function scoreColor(s) {
-  if (s >= 70) return '#22c55e';
-  if (s >= 40) return '#eab308';
-  return '#8892a4';
-}
-
-function initials(name) {
-  return (name || '?').split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0, 2);
-}
-
-function stripHtml(s) {
-  const d = document.createElement('div');
-  d.innerHTML = s;
-  return d.textContent || '';
-}
-
+// ── Job rendering ────────────────────────────────────────────────────────────
 function renderJobs() {
   const jobs = getFiltered();
-  document.getElementById('jobCount').textContent = `${jobs.length} job${jobs.length !== 1 ? 's' : ''}`;
+  document.getElementById('jobCount').textContent =
+    `${jobs.length} job${jobs.length !== 1 ? 's' : ''}` + (jobs.length > shown ? `, showing ${shown}` : '');
   const el = document.getElementById('jobsList');
+  document.getElementById('moreWrap').style.display = jobs.length > shown ? '' : 'none';
 
   if (!jobs.length) {
-    el.innerHTML = `<div class="empty"><div class="icon">🔍</div><h3>No jobs found</h3><p>Try adjusting your filters or wait for the next scan.</p></div>`;
+    el.innerHTML = `<div class="empty"><div class="icon">🔍</div><h3>No matching jobs right now</h3>
+      <p>Try clearing the filters, or check back after the next scan.</p></div>`;
     return;
   }
 
-  el.innerHTML = jobs.map(j => {
-    const kws = (j.matched_keywords || []).slice(0, 5).map(k =>
-      `<span class="chip kw">${k}</span>`).join('');
-    const desc = stripHtml(j.description || '').slice(0, 300);
-    const scoreW = Math.max(5, j.score || 0);
-    const sc = scoreColor(j.score);
-
-    const salaryChip = j.salary_parsed
-      ? `<span class="chip salary">💰 $${Math.round(j.salary_parsed/1000)}k</span>`
-      : (j.salary_min ? `<span class="chip salary">💰 $${Math.round(j.salary_min/1000)}k</span>` : '');
-    const remoteChip = j.remote ? `<span class="chip remote">🌐 Remote</span>` : '';
+  el.innerHTML = jobs.slice(0, shown).map(j => {
+    const sc = j.score || 0;
+    const color = scoreColor(sc);
+    const url = safeUrl(j.url);
+    const skills = (j.matched_keywords || []).slice(0, 6).map(k => `<span class="chip skill">${esc(k)}</span>`).join('');
+    const sal = salaryLabel(j);
+    const mode = j.work_mode === 'local'
+      ? `<span class="chip local">📍 ${esc(j.location || 'Local')}</span>`
+      : (j.remote ? `<span class="chip remote">🌐 Remote${j.location && !/^remote$/i.test(j.location) ? ' · ' + esc(String(j.location).slice(0, 40)) : ''}</span>` : '');
+    const age = ageLabel(j._date);
+    const desc = plainText(j.description).replace(/\s+/g, ' ').trim().slice(0, 320);
+    const status = String(j.status || 'new');
+    const statusLbl = status === 'approved' ? 'strong match' : status === 'new' ? 'to review' : status;
 
     return `
-    <div class="job-card ${j.status}" id="card-${j.id}">
+    <div class="job-card ${esc(status)}" id="card-${esc(j.id)}">
       <div class="job-top">
-        <div class="job-logo">${initials(j.company)}</div>
+        <div class="job-logo">${esc(initials(j.company))}</div>
         <div class="job-info">
-          <div class="job-title">${esc(j.title)}</div>
+          <div class="job-title"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(j.title)}</a></div>
           <div class="job-company">${esc(j.company)}</div>
           <div class="job-meta">
-            <span class="chip source">${j.source || 'unknown'}</span>
-            ${remoteChip}
-            ${salaryChip}
-            <span class="chip score" style="background:#1a1240;color:${sc}">★ ${j.score || 0}/100</span>
-            <span class="chip status-${j.status}">${j.status}</span>
-            ${kws}
+            ${mode}
+            ${sal ? `<span class="chip salary">💰 ${esc(sal)}</span>` : ''}
+            ${age ? `<span class="chip age">${esc(age)}</span>` : ''}
+            <span class="chip source">${esc(sourceName(j.source))}</span>
+            <span class="chip status-${esc(status)}">${esc(statusLbl)}</span>
+            ${skills}
           </div>
         </div>
+        <div class="score-big" style="color:${color}" title="Fit score out of 100">${esc(sc)}</div>
       </div>
       <div class="job-score-bar">
-        <div class="job-score-bar-fill" style="width:${scoreW}%;background:linear-gradient(90deg,${sc},${sc}88)"></div>
+        <div class="job-score-bar-fill" style="width:${Math.max(5, Math.min(100, sc))}%;background:linear-gradient(90deg,${color},${color}88)"></div>
       </div>
-      ${desc ? `<div class="job-desc" id="desc-${j.id}" onclick="toggleDesc('${j.id}')">${esc(desc)}…</div>` : ''}
+      ${desc ? `<div class="job-desc" id="desc-${esc(j.id)}" onclick="toggleDesc(this)">${esc(desc)}…</div>` : ''}
       <div class="job-actions">
-        <a class="btn btn-link" href="${esc(j.url)}" target="_blank" rel="noopener">
-          View Job ↗
-        </a>
+        <a class="btn btn-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">View job ↗</a>
       </div>
     </div>`;
   }).join('');
 }
 
-function toggleDesc(id) {
-  const el = document.getElementById('desc-' + id);
-  if (el) el.classList.toggle('expanded');
-}
+function toggleDesc(el) { el.classList.toggle('expanded'); }
 
-function esc(s) {
-  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-// ── Status management ─────────────────────────────────────────────────────────
-// Status is managed server-side by scan.py (auto-approve) and apply.py.
-// The dashboard is read-only — refresh to see the latest from the repo.
-
-// ── Export approved ───────────────────────────────────────────────────────────
-function exportApproved() {
-  const approved = allJobs.filter(j => j.status === 'approved');
-  if (!approved.length) { toast('No approved jobs to export', 'info'); return; }
-  const blob = new Blob([JSON.stringify(approved, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = 'approved_jobs.json';
-  a.click();
-  URL.revokeObjectURL(url);
-  toast(`Exported ${approved.length} approved jobs`, 'success');
-}
-
-// ── Applied table ─────────────────────────────────────────────────────────────
+// ── Applied table ────────────────────────────────────────────────────────────
 function renderApplied() {
   const el = document.getElementById('appliedContent');
   const combined = [
@@ -475,28 +565,28 @@ function renderApplied() {
 
   if (!combined.length) {
     el.innerHTML = `<div class="empty"><div class="icon">📋</div><h3>No applications yet</h3>
-      <p>Approve jobs in the Jobs tab, then run the GitHub Action to auto-apply.</p></div>`;
+      <p>Applications show up here after the Apply to Jobs action runs.</p></div>`;
     return;
   }
 
   el.innerHTML = `<div class="applied-table-wrap"><table class="applied-table">
     <thead><tr>
-      <th>Job</th><th>Company</th><th>Platform</th><th>Status</th><th>Applied</th><th>Link</th>
+      <th>Job</th><th>Company</th><th>Platform</th><th>Status</th><th>Date</th><th>Link</th>
     </tr></thead>
     <tbody>${combined.map(a => `
       <tr>
         <td>${esc(a.title)}</td>
         <td>${esc(a.company)}</td>
         <td>${esc(a.platform || '–')}</td>
-        <td class="status-${a.status}">${a.status}</td>
-        <td>${a.applied_at ? new Date(a.applied_at).toLocaleDateString() : '–'}</td>
-        <td><a class="btn btn-link" href="${esc(a.url)}" target="_blank" rel="noopener" style="font-size:11px">↗</a></td>
+        <td class="status-${esc(a.status)}">${esc(a.status)}</td>
+        <td>${a.applied_at ? esc(new Date(a.applied_at).toLocaleDateString()) : '–'}</td>
+        <td><a class="btn btn-link" href="${esc(safeUrl(a.url))}" target="_blank" rel="noopener noreferrer" style="font-size:11px">↗</a></td>
       </tr>`).join('')}
     </tbody>
   </table></div>`;
 }
 
-// ── Toast ─────────────────────────────────────────────────────────────────────
+// ── Toast ────────────────────────────────────────────────────────────────────
 let toastTimer;
 function toast(msg, type = 'info') {
   const el = document.getElementById('toast');
@@ -506,9 +596,8 @@ function toast(msg, type = 'info') {
   toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
 }
 
-// ── Init ──────────────────────────────────────────────────────────────────────
+// ── Init ─────────────────────────────────────────────────────────────────────
 loadData();
-// Auto-refresh every 5 minutes
 setInterval(loadData, 5 * 60 * 1000);
 </script>
 </body>
