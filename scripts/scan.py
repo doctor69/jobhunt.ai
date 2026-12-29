@@ -257,6 +257,9 @@ def classify_location(job: dict, config: dict) -> str:
 
     if abroad_board and not us_hit:
         return "no"
+    # Boards that list allowed countries (Himalayas): the US has to be one of them
+    if job.get("country_restricted") and not us_hit:
+        return "no"
     if is_remote:
         # A remote job explicitly limited to other countries is not usable
         if non_us_hit and not us_hit:
@@ -478,6 +481,7 @@ def fetch_himalayas(config: dict) -> list[dict]:
                 jobs.append(_job(
                     "himalayas", url, j.get("title", ""), j.get("companyName", ""),
                     location=f"Remote ({restr})" if restr else "Remote (Worldwide)",
+                    country_restricted=bool(restr),
                     description=j.get("description") or j.get("excerpt") or "",
                     tags=" ".join(j.get("categories") or []) if isinstance(j.get("categories"), list) else "",
                     salary_min=j.get("minSalary"), salary_max=j.get("maxSalary"),

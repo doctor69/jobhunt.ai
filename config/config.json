@@ -32,7 +32,7 @@
       "golang", "go", "m/f/d", "m/w/d", "w/m/d", "f/m/d", "m/f/x", "m/w/x", "rust", "c++", "elixir", "scala", "salesforce", "sap",
       "servicenow", "workday", "wordpress", "shopify", "unity", "unreal", "game",
       "blockchain", "solidity", "web3", "clearance", "ts/sci", "polygraph",
-      "forward deployed", "value engineer", "design engineer", "observability"
+      "forward deployed", "power platform", "power apps", "dynamics 365", "mainframe", "cobol", "value engineer", "design engineer", "observability"
     ],
     "senior_terms": ["senior", "sr", "sr.", "staff", "lead", "principal", "iii", "iv"],
     "skills": {
@@ -80,7 +80,11 @@
       "india", "bangalore", "bengaluru", "hyderabad", "pune", "pakistan", "philippines",
       "apac", "asia", "singapore", "japan", "australia", "new zealand", "israel",
       "canada", "toronto", "vancouver", "latam", "latin america", "brazil", "mexico",
-      "argentina", "colombia", "africa", "nigeria"
+      "argentina", "colombia", "chile", "peru", "uruguay", "costa rica", "africa", "nigeria",
+      "kenya", "egypt", "united arab emirates", "uae", "dubai", "saudi", "qatar", "turkey",
+      "hong kong", "china", "korea", "taiwan", "vietnam", "indonesia", "malaysia", "thailand",
+      "austria", "belgium", "denmark", "norway", "finland", "estonia", "lithuania", "latvia",
+      "czech", "hungary", "bulgaria", "serbia", "croatia", "greece", "cyprus", "malta"
     ],
     "local_terms": ["lakeland", "tampa", "orlando", "polk", "winter haven", "brandon",
                     "plant city", "st. petersburg", "clearwater", "kissimmee"],
@@ -93,10 +97,10 @@
   "wwr_categories": ["remote-back-end-programming-jobs", "remote-full-stack-programming-jobs"],
   "greenhouse_boards": [
     "stripe", "robinhood", "affirm", "brex", "chime", "coinbase", "sofi", "toast",
-    "gusto", "marqeta", "carta", "twilio", "datadog", "mongodb", "elastic", "gitlab",
+    "gusto", "carta", "twilio", "datadog", "mongodb", "elastic", "gitlab",
     "okta", "airbnb", "lyft", "pinterest", "dropbox", "instacart", "databricks"
   ],
-  "lever_boards": ["plaid", "palantir", "spotify"],
+  "lever_boards": ["palantir", "spotify"],
   "jobot_query": "java developer",
 
   "keywords": ["senior java engineer", "spring boot", "backend engineer", "java developer"],

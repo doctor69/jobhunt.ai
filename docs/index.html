@@ -360,6 +360,12 @@ function salaryLabel(j) {
   return '';
 }
 
+function remoteLabel(loc) {
+  loc = String(loc || '').replace(/\s+/g, ' ').trim().slice(0, 48);
+  if (!loc || /^remote$/i.test(loc)) return 'Remote';
+  return /^remote/i.test(loc) ? loc : 'Remote · ' + loc;
+}
+
 function sourceName(s) {
   return ({ remotive: 'Remotive', remoteok: 'RemoteOK', jobicy: 'Jobicy', himalayas: 'Himalayas',
     weworkremotely: 'We Work Remotely', greenhouse: 'Company sites (Greenhouse)',
@@ -516,7 +522,7 @@ function renderJobs() {
     const sal = salaryLabel(j);
     const mode = j.work_mode === 'local'
       ? `<span class="chip local">📍 ${esc(j.location || 'Local')}</span>`
-      : (j.remote ? `<span class="chip remote">🌐 Remote${j.location && !/^remote$/i.test(j.location) ? ' · ' + esc(String(j.location).slice(0, 40)) : ''}</span>` : '');
+      : (j.remote ? `<span class="chip remote">🌐 ${esc(remoteLabel(j.location))}</span>` : '');
     const age = ageLabel(j._date);
     const desc = plainText(j.description).replace(/\s+/g, ' ').trim().slice(0, 320);
     const status = String(j.status || 'new');
