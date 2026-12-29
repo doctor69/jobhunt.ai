@@ -1,0 +1,45 @@
+{
+ "scanned_at": "2026-12-29T21:31:48.451370+00:00",
+ "added": 32,
+ "auto_approved": 6,
+ "dropped_old": 1,
+ "dropped_not_a_fit": 1329,
+ "total": 35,
+ "min_score": 60,
+ "auto_approve_score": 80,
+ "max_age_days": 21,
+ "sources": {
+  "remotive": {
+   "fetched": 10,
+   "kept": 1
+  },
+  "remoteok": {
+   "fetched": 100,
+   "kept": 1
+  },
+  "jobicy": {
+   "fetched": 104,
+   "kept": 11
+  },
+  "himalayas": {
+   "fetched": 40,
+   "kept": 7
+  },
+  "weworkremotely": {
+   "fetched": 277,
+   "kept": 8
+  },
+  "greenhouse": {
+   "fetched": 830,
+   "kept": 5
+  },
+  "lever": {
+   "fetched": 58,
+   "kept": 0
+  },
+  "jobot": {
+   "fetched": 1,
+   "kept": 2
+  }
+ }
+}
