@@ -1,0 +1,23 @@
+{
+ "id": "03aeb8ec16a4",
+ "title": "Senior Backend Engineer, Compliance Engineering",
+ "company": "Reddit",
+ "url": "https://jobicy.com/jobs/173285-senior-backend-engineer-compliance-engineering",
+ "score": 77,
+ "created_at": "2026-12-30T04:18:10.907705+00:00",
+ "lead_with": [
+  "Redis",
+  "AWS",
+  "Docker"
+ ],
+ "gaps": [
+  "python",
+  "go",
+  "graphql",
+  "distributed systems"
+ ],
+ "questions": [
+  "Which hours you can work"
+ ],
+ "cover_letter": "Hi Reddit hiring team,\n\nI'm applying for the Senior Backend Engineer, Compliance Engineering role. I'm a senior backend engineer (Java, Spring Boot) with payments and financial services experience, and I've built backend systems at Mastercard, Visa and State Street.\n\nYour posting asks for Redis, AWS and Docker, which are the core of the work I do every day.\n\nI work remotely from Lakeland, Florida.\n\nYou can see more of my work at https://leadtrade.app. I'd be glad to talk about how I can help.\n\nThanks,\nSaket Sharma"
+}
