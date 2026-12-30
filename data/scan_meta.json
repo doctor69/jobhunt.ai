@@ -1,9 +1,9 @@
 {
- "scanned_at": "2026-12-30T13:27:18.404080+00:00",
+ "scanned_at": "2026-12-30T23:07:25.106279+00:00",
  "repo": "doctor69/jobhunt.ai",
- "added": 4,
- "auto_approved": 3,
- "dropped_old": 2,
+ "added": 3,
+ "auto_approved": 1,
+ "dropped_old": 3,
  "dropped_not_a_fit": 0,
  "total": 67,
  "min_score": 60,
@@ -16,18 +16,18 @@
   },
   "remoteok": {
    "fetched": 100,
-   "kept": 1
+   "kept": 2
   },
   "jobicy": {
-   "fetched": 210,
-   "kept": 21
+   "fetched": 214,
+   "kept": 22
   },
   "himalayas": {
    "fetched": 100,
-   "kept": 13
+   "kept": 12
   },
   "weworkremotely": {
-   "fetched": 416,
+   "fetched": 400,
    "kept": 14
   },
   "workingnomads": {
@@ -39,8 +39,8 @@
    "kept": 2
   },
   "greenhouse": {
-   "fetched": 1387,
-   "kept": 8
+   "fetched": 1383,
+   "kept": 7
   },
   "lever": {
    "fetched": 63,
