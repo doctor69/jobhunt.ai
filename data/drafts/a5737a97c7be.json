@@ -1,0 +1,32 @@
+{
+ "id": "a5737a97c7be",
+ "title": "Java Developer",
+ "company": "Rapinno Tech",
+ "url": "https://himalayas.app/companies/rapinno-tech/jobs/java-developer?utm_source=api",
+ "score": 80,
+ "created_at": "2026-12-30T13:27:18.594969+00:00",
+ "lead_with": [
+  "Java",
+  "Spring Boot",
+  "microservices",
+  "Redis",
+  "SQL",
+  "Docker",
+  "Kubernetes"
+ ],
+ "gaps": [
+  "mongodb",
+  "cassandra",
+  "azure",
+  "jenkins",
+  "ci/cd",
+  "maven",
+  "gradle",
+  "junit"
+ ],
+ "questions": [
+  "Whether you need visa sponsorship",
+  "Which hours you can work"
+ ],
+ "cover_letter": "Hi Rapinno Tech hiring team,\n\nI'm applying for the Java Developer role. I'm a senior backend engineer (Java, Spring Boot) with payments and financial services experience, and I've built backend systems at Mastercard, Visa and State Street.\n\nYour posting asks for Java, Spring Boot, microservices and Redis, which are the core of the work I do every day.\n\nThe role's focus also lines up with my background in payments and card networks.\n\nI work remotely from Lakeland, Florida.\n\nYou can see more of my work at https://leadtrade.app. I'd be glad to talk about how I can help.\n\nThanks,\nSaket Sharma"
+}
