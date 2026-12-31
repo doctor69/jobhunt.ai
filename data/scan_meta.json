@@ -1,9 +1,9 @@
 {
- "scanned_at": "2026-12-31T13:42:25.332613+00:00",
+ "scanned_at": "2026-12-31T22:59:10.977190+00:00",
  "repo": "doctor69/jobhunt.ai",
  "added": 2,
  "auto_approved": 0,
- "dropped_old": 1,
+ "dropped_old": 2,
  "dropped_not_a_fit": 0,
  "total": 67,
  "min_score": 60,
@@ -19,7 +19,7 @@
    "kept": 2
   },
   "jobicy": {
-   "fetched": 216,
+   "fetched": 211,
    "kept": 25
   },
   "himalayas": {
@@ -27,11 +27,11 @@
    "kept": 12
   },
   "weworkremotely": {
-   "fetched": 390,
-   "kept": 14
+   "fetched": 380,
+   "kept": 15
   },
   "workingnomads": {
-   "fetched": 23,
+   "fetched": 24,
    "kept": 0
   },
   "hackernews": {
@@ -39,8 +39,8 @@
    "kept": 2
   },
   "greenhouse": {
-   "fetched": 1382,
-   "kept": 6
+   "fetched": 1379,
+   "kept": 5
   },
   "lever": {
    "fetched": 63,

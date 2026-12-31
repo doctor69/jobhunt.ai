@@ -241,36 +241,6 @@
   "draft": true
  },
  {
-  "id": "f5158a828839",
-  "title": "Staff Software Engineer",
-  "company": "Toast",
-  "url": "https://careers.toasttab.com/jobs?gh_jid=8442993",
-  "source": "greenhouse",
-  "status": "approved",
-  "found_at": "2026-12-29T21:31:39.304448+00:00",
-  "location": "Remote - US",
-  "description": "Bready* to make a change? \n Toast is driven by building the restaurant platform that helps restaurants adapt, take control, and get back to what they do best: building the businesses they love. We are looking for a Staff Software Engineer to join the Toast Tables team.\n Toast Tables is a fast-growing, fully integrated waitlist and reservations platform that allows restaurants to generate and manage demand. It ties in with many of Toast\u2019s other systems so that restaurants can bring a magical, fully digital, end-to-end experience to guests.\n Who We Are \n The Toast Tables team at Toast is all about creating exceptional reservations experiences for restaurants and their guests. We\u2019re product-obsessed, focused on innovation, and committed to building scalable, reliable solutions that are used by millions of restaurant-goers every day. If you\u2019re ready to make an impact on a massive scale, this is the place for you.\n About this roll* (Responsibilities) \n In this role, you'll get to work on a wide variety of projects, using your technical chops to influence not just the code, but also product and business strategies. This is a golden opportunity for a hands-on, entrepreneurial engineer who thrives in a modern tech stack environment and loves solving real-world problems through technology. Here\u2019s what you\u2019ll be doing:\n Design, scope, and implement cutting-edge solutions using a mix of technologies.\n Enhance the platform to boost performance, usability, and scalability.\n Collaborate closely with Design and Product stakeholders to ensure we are building the right solutions to the right problems\n Identify high-impact opportunities with your team and turn them into reality.\n Be an awesome teammate who\u2019s all in on collaboration and collective success.\n Work across teams to ensure that every part of our product ecosystem works seamlessly together to deliver the best possible experience for our customers.\n Do you have the right ingredients*? (Requirements) \n 8+ years of experience in software engineering, with a strong background in back-end development using Java, Kotlin, or other object-oriented languages\n Proficient with modern API standards and technologies (e.g. REST, GraphQL)\n Proficient with relational databases and alternative data stores\n Experience with distributed systems, enterprise messaging systems, and/or microservices\n Demonstrated ability to deliver high-impact, scalable solutions in complex, multi-product environments.\n Strong leadership and mentoring sk",
-  "posted_at": "2026-12-10T13:14:34-05:00",
-  "tags": "",
-  "salary_min": null,
-  "salary_max": null,
-  "remote": true,
-  "matched_keywords": [
-   "java",
-   "microservices",
-   "kotlin",
-   "distributed systems",
-   "graphql"
-  ],
-  "fit_reason": "",
-  "work_mode": "remote",
-  "salary_parsed": null,
-  "score": 83,
-  "penalized_for": [],
-  "work_type": "full-time",
-  "draft": true
- },
- {
   "id": "f1c747f071a3",
   "title": "Software Engineer I (Remote Eligible)",
   "company": "Smartsheet",
@@ -336,37 +306,6 @@
   "work_type": "full-time",
   "salary_parsed": null,
   "score": 80,
-  "draft": true
- },
- {
-  "id": "5c6d8465e139",
-  "title": "Senior Backend Product Software Engineer",
-  "company": "Dropbox",
-  "url": "https://weworkremotely.com/remote-jobs/dropbox-senior-backend-product-software-engineer?utm_source=rss&utm_medium=feed&utm_campaign=remote-back-end-programming-jobs",
-  "source": "weworkremotely",
-  "status": "new",
-  "found_at": "2026-12-29T21:31:37.829838+00:00",
-  "location": "Remote (Anywhere in the World)",
-  "description": "Headquarters: Remote - Poland\n Role Description\n As a Product Engineer at Dropbox, you will play a pivotal role in shaping the future of collaboration and file sharing. Your responsibilities will revolve around developing and enhancing our suite of Dropbox Products to deliver exceptional user experiences. You will work closely with cross-functional teams, turning innovative ideas into robust, scalable, and user-friendly features. \n This year, Dropbox is on a mission to expedite the creation and implementation of AI-enable products by providing a comprehensive AI technology stack that facilitates speedy prototyping and reliable deployment of AI-driven functionalities. \n Our Engineering Career Framework is viewable by anyone outside the company and describes what\u2019s expected for our engineers at each of our career levels. Check out our blog post on this topic and more here . \n Responsibilities\n Autonomously deliver ongoing business impact across a team, product capability, or technical system. \n Collaborate effectively with cross-functional teams, including product managers, designers, and other engineers. \n Excellent problem-solving skills and the ability to make effective tradeoffs between technical requirements and business goals. \n Mentor junior engineers and contributing to the overall growth and success of the engineering team. \n Adapt to a dynamic and fast-paced work environment, with a focus on continuous learning and professional development. \n On-call work may be necessary occasionally to help address bugs, outages, or other operational issues, with the goal of maintaining a stable and high-quality experience for our customers. \n Requirements\n 9+ years of experience building applications professionally .\u00a0 \n B S degree or higher in Computer Science or a related technical field . (e.g., physics or mathematics), or equivalent technical experience. \n Delivered tangible results, from conceptualization to implementation, while making significant contributions to the success of the project. \n E xperience in developing web applications, demonstrating a deep understanding of the intricacies involved in building robust and scalable systems. \n Preferred Qualifications\n Contributions to o pen s ource p rojects or t echnical c ommunitie s \n Full-Stack Development \n Technologies: \u00a0JavaScript, HTML/CSS, React, Python, MySQL, Go, Java, Rust \n Compensation \n Poland Pay Range\n 333 200 z\u0142 \u2014 450 800 z\u0142 PLN \n To apply: https://weworkremotely.com/remote-jobs/dropbox-seni",
-  "posted_at": "Thu, 10 Dec 2026 18:32:28 +0000",
-  "remote_flag": true,
-  "tags": "",
-  "salary_min": null,
-  "salary_max": null,
-  "remote": true,
-  "matched_keywords": [
-   "java",
-   "react",
-   "python",
-   "go",
-   "mysql"
-  ],
-  "fit_reason": "",
-  "work_mode": "remote",
-  "salary_parsed": null,
-  "score": 79,
-  "penalized_for": [],
-  "work_type": "full-time",
   "draft": true
  },
  {
@@ -1862,6 +1801,33 @@
   "score": 61
  },
  {
+  "id": "1f4a5e74ee4c",
+  "title": "Senior Performance Engineer - DGX Cloud",
+  "company": "NVIDIA",
+  "url": "https://weworkremotely.com/remote-jobs/nvidia-senior-performance-engineer-dgx-cloud?utm_source=rss&utm_medium=feed&utm_campaign=remote-full-stack-programming-jobs",
+  "source": "weworkremotely",
+  "status": "new",
+  "found_at": "2026-12-31T22:58:54.957677+00:00",
+  "location": "Remote (USA Only)",
+  "description": "Headquarters: US, CA, Santa Clara\n NVIDIA has been transforming computer graphics, PC gaming, and accelerated computing for more than 25 years. It\u2019s a unique legacy of innovation that\u2019s fueled by great technology\u2014and amazing people.\u00a0 \n Today, we\u2019re tapping into the unlimited potential of AI to define the next era of computing. An era in which our GPU acts as the brains of computers, robots, and self-driving cars that can understand the world. Doing what\u2019s never been done before takes vision, innovation, and the world\u2019s best talent. As an NVIDIAN, you\u2019ll be immersed in an inclusive, supportive environment where everyone is inspired to do their best work. Come join the team and see how you can make a lasting impact on the world. \n What you'll be doing \n This role places performance engineering at the center of large-scale AI. You\u2019ll examine how workloads behave across GPUs, networks, storage, and software, then turn findings into practical production improvements. With NVIDIA\u2019s DGX Cloud AI Efficiency Team, we\u2019ll improve AI workload performance, efficiency, and resiliency through careful measurement and collaborative engineering. \n Responsibilities \n Assess end-to-end performance, particularly for distributed inference and production serving, across compute, networking, storage, and software. \n Build and run performance studies to establish baselines, diagnose regressions, and quantify bottlenecks. \n Define evaluation methods, benchmarks, and success metrics for AI workload performance and efficiency. \n Apply profiling, observability, and data analysis to develop prioritized optimization plans. \n Partner with deep learning engineers, platform teams, and GPU architects to validate and deliver improvements. \n Communicate findings, tradeoffs, and recommendations clearly, helping teams make informed system and software development decisions. \n What we need to see \n Requirements \n A BS or higher in computer science, computer engineering, or a related field, or equivalent experience. \n 5+ years of experience in strong programming skills in C++ and Python, with the ability to build reliable analysis and automation workflows \n A solid foundation in operating systems, computer architecture, and distributed systems. \n Experience with performance engineering, benchmarking, profiling, and optimization of complex software or systems. \n Strong communication skills and the ability to prioritize high-impact work and build alignment across teams. \n We value different perspec",
+  "posted_at": "Thu, 31 Dec 2026 14:45:03 +0000",
+  "remote_flag": true,
+  "tags": "",
+  "salary_min": null,
+  "salary_max": null,
+  "remote": true,
+  "matched_keywords": [
+   "distributed systems",
+   "python"
+  ],
+  "fit_reason": "",
+  "work_mode": "remote",
+  "penalized_for": [],
+  "work_type": "full-time",
+  "salary_parsed": null,
+  "score": 61
+ },
+ {
   "id": "ac25ed79fe7f",
   "title": "Java Developer",
   "company": "Excyl, Inc.",
@@ -2014,6 +1980,33 @@
   "matched_keywords": [
    "fintech",
    "typescript"
+  ],
+  "fit_reason": "",
+  "work_mode": "remote",
+  "penalized_for": [],
+  "work_type": "full-time",
+  "salary_parsed": null,
+  "score": 60
+ },
+ {
+  "id": "ae091053e80b",
+  "title": "Senior Software Engineer, Data Governance (US)",
+  "company": "TRM Labs",
+  "url": "https://weworkremotely.com/remote-jobs/trm-labs-senior-software-engineer-data-governance-us?utm_source=rss&utm_medium=feed&utm_campaign=remote-full-stack-programming-jobs",
+  "source": "weworkremotely",
+  "status": "new",
+  "found_at": "2026-12-31T22:58:54.957251+00:00",
+  "location": "Remote (USA Only)",
+  "description": "Headquarters: United States\n Build a Safer World.\n TRM Labs provides AI-powered intelligence solutions that help public and private sector agencies investigate and disrupt crime. TRM's platforms enable investigators to trace illicit activity, build cases, and construct operating pictures of threat networks. Leading agencies and businesses worldwide rely on TRM to make the world safer and more secure.\n The Data Platform team builds highly available, scalable data infrastructure for TRM's products and services. As a Software Engineer focused on data governance, you will build the systems that control who and what can access our onchain and offchain data at petabyte scale, trace where it comes from and prove it can be trusted, for both people and AI agents. Ultimately you will help build a safer financial system for billions of people.\n The impact you will have here: \n Enforce access control inside the data platform (role, attribute, row and column level), so every person, service and agent sees only what it is allowed to.\n Protect sensitive data with classification, masking and audit logging, with policies defined as code.\n Trace data from 190+ blockchains and offchain sources through the lakehouse to the products that use it, with lineage and catalog systems you design.\n Catch bad data before it reaches customers, with quality checks and data contracts built into pipelines.\n Give agents across TRM an MCP layer to discover and query data, with governance enforced on every request.\n Make governance self serve, so engineers and agents can find data and request access without waiting on the platform team.\n What we're looking for: \n Bachelor's degree (or equivalent) in Computer Science or a related field.\n 5+ years of hands-on data engineering, taking systems from design to production.\n Strong Python, SQL and data modeling, with experience on open table formats and engines such as Iceberg, Spark and StarRocks.\n Has built, not just configured, one or more of the following on a production data platform:\n Access control and data protection: RBAC, ABAC, row and column level security, masking, tokenization or policy as code.\n Lineage and catalog: column level lineage, metadata systems or data discovery.\n Data quality: data contracts, validation frameworks or anomaly detection.\n Has built with AI agents or MCP and uses AI coding tools every day.\n Learn about TRM Speed in this position: \n Build a scalable engine to optimize routine scaling and maintenance tasks like cr",
+  "posted_at": "Thu, 31 Dec 2026 15:45:02 +0000",
+  "remote_flag": true,
+  "tags": "",
+  "salary_min": null,
+  "salary_max": null,
+  "remote": true,
+  "matched_keywords": [
+   "sql",
+   "python"
   ],
   "fit_reason": "",
   "work_mode": "remote",
