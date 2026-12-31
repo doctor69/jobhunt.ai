@@ -1058,6 +1058,35 @@
   "score": 67
  },
  {
+  "id": "3fa7e02cc960",
+  "title": "Staff Software Engineer, Tech Lead - NetBox Core",
+  "company": "NetBox Labs",
+  "url": "https://jobicy.com/jobs/173795-staff-software-engineer-tech-lead-netbox-core-2",
+  "source": "jobicy",
+  "status": "new",
+  "found_at": "2026-12-31T13:42:12.558936+00:00",
+  "location": "USA",
+  "description": "NetBox Labs is seeking a Staff Software Engineer and Tech Lead for NetBox Core, a team in our Applications group.\n NetBox is a product that reaches people in a few ways: our open source community runs NetBox OSS; commercial customers use NetBox Cloud (SaaS) or NetBox Enterprise (self-managed). NetBox Core builds NetBox and its core plugins, the code that runs everywhere NetBox runs. We work closely with NetBox Delivery, the team that ships NetBox and runs it on Cloud and Enterprise.\n As Tech Lead, you set the technical direction for NetBox Core and stay hands-on in the code. You bring deep Django and Python skills, experience running Django in production SaaS at scale, and a good understanding of Kubernetes and SRE practices.\n In this role you will: \n Design and build NetBox and its core plugins, across the data model, business logic, APIs, and integrations\n Own the technical direction and architecture of NetBox and its core plugins, as the team's primary technical decision maker\n Keep NetBox fast and reliable as data and usage grow, from query performance to background jobs\n Drive NetBox releases, including versioning, release notes, and the release cadence\n Lead and mentor the team's engineers through design and code review, and set the team's standards for testing and documentation\n Take part in community contributions and public design discussions on GitHub\n Work with NetBox Delivery and the Cloud, Enterprise, and Foundations teams to build observability into NetBox, define release contracts, and drive cross-team changes through RFCs\n Act as a technical escalation point during incidents and make sure postmortem actions get done\n Requirements: \n 7+ years of software development experience, including technical ownership of a production system or platform area\n Deep Python and Django expertise, including running a Django SaaS application in production at scale\n A track record of finding and fixing Django performance problems, including ORM query optimization, Postgres indexing and query plans, schema design, and migration risk on large tables\n Production experience with background job queues such as RQ or Celery, and message brokers such as Redis or RabbitMQ\n Experience building observability into applications, including error reporting, distributed tracing, metrics, and structured logging, with tools such as OpenTelemetry and Sentry\n A working understanding of how Python applications run on Kubernetes, and of SRE practices such as SLOs, incident response",
+  "tags": "Software Engineering",
+  "salary_min": null,
+  "salary_max": null,
+  "posted_at": "2026-12-31T09:50:42+00:00",
+  "remote_flag": true,
+  "remote": true,
+  "matched_keywords": [
+   "redis",
+   "kubernetes",
+   "postgres",
+   "python"
+  ],
+  "fit_reason": "",
+  "work_mode": "remote",
+  "penalized_for": [],
+  "work_type": "full-time",
+  "salary_parsed": null,
+  "score": 67
+ },
+ {
   "id": "ba67c1366fa7",
   "title": "Senior System Software Engineer - Scientific Computing PaaS",
   "company": "NVIDIA",
@@ -1569,6 +1598,40 @@
   "score": 62
  },
  {
+  "id": "95ae9b2a55e4",
+  "title": "Staff Site Reliability Engineer",
+  "company": "KnowBe4, Inc.",
+  "url": "https://jobicy.com/jobs/173773-staff-site-reliability-engineer-3",
+  "source": "jobicy",
+  "status": "new",
+  "found_at": "2026-12-31T13:42:11.171146+00:00",
+  "location": "USA",
+  "description": "KnowBe4 empowers the modern workforce to make smarter security decisions every day. Trusted by more than 70,000 organizations worldwide, KnowBe4 is the pioneer of digital workforce security, securing both AI agents and humans. The KnowBe4 Platform provides attack simulation and training, collaboration security, and agent security powered by AIDA (Artificial Intelligence Defense Agents) and a proprietary Risk Score. The platform leverages 15-years of behavioral data to combat advanced threats including social engineering, prompt injection, and shadow AI. By securing humans and agents, KnowBe4 leads the industry in workforce trust and defense.\n Remote positions open to the US only. \n KnowBe4\u2019s Site Reliability Engineers help ensure that our platforms are reliable, secure, scalable, and efficient. They work alongside other engineers in a fast-paced, agile development environment, and share solutions to advance the technologies running our systems, improve their safety and reliability, and make the complex distributed services that deliver our platforms easy to understand.\n The ideal member of our team gets excited about new AWS service releases, stays up-to-date on industry trends and design patterns, and has excellent time-management and communication skills.\n Some of the technologies we use:\n Programming Languages - Python, Ruby, Rust\n Infrastructure as Code - Terraform, AWS, OpenTofu\n Source Code Management and CI/CD - GitLab, Git\n Observability - DataDog, \n Containerized Workloads - Docker\n Cloud-native infrastructure in AWS - ECS, Lambda, Step Functions, SNS/SQS, Transit Gateway, Aurora, DynamoDB, CloudFront, S3, AppSync, API Gateway, and many more.\n Responsibilities: \n Identify and plan future prevention for production incidents\n Design globally distributed systems and processes for the organization\n Identify deficiencies in our current applications and infrastructure and correct them when found\n Define tailored solutions to complex technical problems and effectively share them with your teammates\n Makes significant new contributions in technology, sometimes resulting in patents, trade secrets, and/or professional publications and presentations\n Translates KnowBe4's strategic goals into operational plans\n Provides coordination across functional boundaries.\n May act as team lead for larger sub-projects or entire, small projects\n Minimum Qualifications: \n BS/MS/Ph.D. or equivalent plus 8 years experience\n Training in secure coding practices (preferred)\n P",
+  "tags": "DevOps & Infrastructure",
+  "salary_min": null,
+  "salary_max": null,
+  "posted_at": "2026-12-31T07:51:35+00:00",
+  "remote_flag": true,
+  "remote": true,
+  "matched_keywords": [
+   "aws",
+   "docker",
+   "datadog",
+   "distributed systems",
+   "python",
+   "terraform",
+   "ci/cd"
+  ],
+  "fit_reason": "",
+  "work_mode": "remote",
+  "penalized_for": [
+   "site reliability"
+  ],
+  "work_type": "full-time",
+  "salary_parsed": null,
+  "score": 62
+ },
+ {
   "id": "2a212064378d",
   "title": "Senior/Lead Backend Engineer",
   "company": "Fuse Energy",
@@ -1592,40 +1655,6 @@
   "fit_reason": "",
   "work_mode": "remote",
   "penalized_for": [],
-  "work_type": "full-time",
-  "salary_parsed": null,
-  "score": 61
- },
- {
-  "id": "22a6e7e0df33",
-  "title": "Senior DevOps Engineer",
-  "company": "lemon.io",
-  "url": "https://www.workingnomads.com/job/go/2087124/",
-  "source": "workingnomads",
-  "status": "new",
-  "found_at": "2026-12-29T21:58:30.124420+00:00",
-  "location": "Europe, Latin America & the Caribbean, Asia-Pacific, the Middle East, the U.S., Canada, Morocco, and South Africa",
-  "description": "Lemon.io helps companies in the US and Europe hire experienced engineers, from funded startups to teams like Klarna, Retool, and Pinterest. We\u2019ve been doing this since 2015, and more than 1,500 companies have hired engineers through us.\n We currently have a few open infrastructure positions with an AI cloud company: Network Operations Engineer and Storage Infrastructure Engineer \u2013 Ceph Platform . We\u2019re also welcoming Senior DevOps Engineers to our talent pool for future client opportunities.\n Two ways to work with clients \n Contract: most roles are contract-based. You join the client\u2019s team and work as part of it.\n Direct hire: some clients hire engineers full-time, and we support you through the process.\n Because companies trust our vetting, applying through Lemon.io is often a shortcut. You get to the client faster than going through their full hiring process on your own.\n What you get: \n Competitive rate, based on your seniority and skills\n We find the projects. No client hunting or rate negotiations. We match you manually based on your skills and preferences.\n Scheduling flexibility depends on the project. Some roles require substantial overlap with the client\u2019s working hours.\n No micromanagement, no screen trackers\n Direct work with clients, most of them with technical backgrounds\n Ongoing support from your application through every project, plus a community of engineers from 75+ countries\n Who we\u2019re looking for \n Network Operations Engineer - client project \nLocation: U.S., Canada, or Mexico.\n 3+ years of experience in networking.\n 3+ years of experience with Linux.\n Nice to have: Cisco, Kubernetes, AI, Python, and Bash.\n Direct Application Link .\n Storage Infrastructure Engineer \u2013 Ceph Platform \u2014 client project \nLocation: EU member states, the UK, Norway, Switzerland, Iceland, Monaco, India, Singapore, the U.S., Canada, Mexico, or Australia.\n 3+ years of experience with Python or Go.\n 3+ years of experience with Kubernetes.\n 1+ year of experience with AI-assisted coding.\n 2+ years of experience with Ceph.\n 5+ years of experience with Linux.\n 2+ years of experience in networking.\n Experience with at least one of the following: Terraform (5+ years), Ansible (2+ years), or Pulumi (2+ years).\n Nice to have: Prometheus or Grafana, GPU infrastructure, NVIDIA GPUs, and AI.\n Direct Application Link .\n Senior DevOps Engineer \u2014 talent pool \n Experience meeting at least one of the following combinations:\nPython and one of AWS, GCP, Microsoft Azure, or Kubernet",
-  "tags": "devops,platform engineer,cloud,site reliability engineer,operations",
-  "posted_at": "2026-12-10T07:58:34-05:00",
-  "remote_flag": true,
-  "salary_min": null,
-  "salary_max": null,
-  "remote": true,
-  "matched_keywords": [
-   "aws",
-   "kubernetes",
-   "python",
-   "go",
-   "terraform",
-   "gcp",
-   "azure"
-  ],
-  "fit_reason": "",
-  "work_mode": "remote",
-  "penalized_for": [
-   "devops"
-  ],
   "work_type": "full-time",
   "salary_parsed": null,
   "score": 61
@@ -1975,7 +2004,7 @@
   "status": "new",
   "found_at": "2026-12-31T04:28:53.673649+00:00",
   "location": "USA",
-  "description": "Quick Summary \n Build scalable Ruby and Typescript applications that power Kin\u2019s insurance platform. Solve complex problems, mentor engineers, and ship high-impact features in a fast-moving environment.\n At this time, we are unable to sponsor employment visas for this role.\n Who we are \n Kin makes life simpler, more affordable, and better for homeowners \u2014 especially in the places where climate risks, rising costs, and outdated systems make it hardest. We start with smarter homeowners insurance and expand to everything homeowners need to thrive.\n Using data, technology, and thoughtful human support, we\u2019re building products that are clear, fair, and help homeowners feel confident \u2014 so homeowners aren\u2019t left behind when they need help most.\n Founded in 2016, Kin is a remote-first employer with Kinfolk across more than 35 states. We serve customers in 13 states (and counting). Our disciplined growth, strong customer satisfaction, and focus on long-term sustainability fosters outstanding growth, attracts marquee investors, and earns recognition and accolades, including:\n Built In Chicago's Best Places to Work, Midsize Companies (2021-2026)\n Forbes' America's Best Startup Employers (2026)\n Inc. 5000 Fastest-Growing Private Companies\n Forbes\u2019 Fintech 50 (2023-2026)\n Great Places to Work Certified (May 2024-May 2027)\n Most importantly, we\u2019re building Kin to be a place where people do meaningful work with real impact \u2014 for our customers, our communities, and each other. We're excited to tell you more about how you can contribute to our rapid growth, strong unit economics, profitability, and excellent customer ratings. To learn more about how we work and what we\u2019re building, visit kin.com and see how we work .\n The opportunity \n We\u2019re looking for a Senior Software Engineer to help us build and scale the products that power Kin\u2019s insurance platform. As we continue to grow, we\u2019re investing in strengthening our core systems while accelerating the delivery of new features that improve the homeowner experience.\n In this role, you\u2019ll tackle complex engineering challenges across our Ruby-based backend and Typescript front-end systems. You\u2019ll collaborate closely with Product, QA, and cross-functional partners to ship high-quality features using Scrum methodologies. Beyond delivery, you\u2019ll play a key role in elevating engineering standards \u2014 mentoring junior engineers, contributing to architectural decisions, and helping ensure our systems remain reliable, maintainable, and ",
+  "description": "Quick Summary \n Build scalable Ruby and Typescript applications that power Kin\u2019s insurance platform. Solve complex problems, mentor engineers, and ship high-impact features in a fast-moving environment.\n At this time, we are unable to sponsor employment visas for this role.\n Who we are \n Kin makes life simpler, more affordable, and better for homeowners \u2014 especially in the places where climate risks, rising costs, and outdated systems make it hardest. We start with smarter homeowners insurance and expand to everything homeowners need to thrive.\n Using data, technology, and thoughtful human support, we\u2019re building products that are clear, fair, and help homeowners feel confident \u2014 so homeowners aren\u2019t left behind when they need help most.\n Founded in 2016, Kin is a remote-first employer with Kinfolk across more than 35 states. We serve customers in 13 states (and counting). Our disciplined growth, strong customer satisfaction, and focus on long-term sustainability fosters outstanding growth, attracts marquee investors, and earns recognition and accolades, including:\n Built In Chicago's Best Places to Work, Midsize Companies (2021-2026)\n Forbes' America's Best Startup Employers (2026)\n Inc. 5000 Fastest-Growing Private Companies\n Forbes\u2019 Fintech 50 (2023-2026)\n Great Places to Work Certified (May 2024-May 2027)\n Most importantly, we\u2019re building Kin to be a place where people do meaningful work with real impact \u2014 for our customers, our communities, and each other. We're excited to tell you more about how you can contribute to our rapid growth, strong unit economics, profitability, and excellent customer ratings. To learn more about how we work and what we\u2019re building, visit kin.com and see how we work .\n The opportunity \n We\u2019re looking for a Senior Software Engineer to help us build and scale the products that power Kin\u2019s insurance platform. As we continue to grow, we\u2019re investing in strengthening our core systems while accelerating the delivery of new features that improve the homeowner experience.\n In this role, you\u2019ll tackle complex engineering challenges across our Ruby-based backend and Typescript front-end systems. You\u2019ll collaborate closely with Product, QA, and cross-functional partners to ship high-quality features using Scrum methodologies. Beyond delivery, you\u2019ll play a key role in elevating engineering standards \u2014 mentoring junior engineers, contributing to architectural decisions, and helping ensure our systems remain reliable, maintainable, and",
   "tags": "Software Engineering",
   "salary_min": null,
   "salary_max": null,
