@@ -249,7 +249,7 @@
   "status": "approved",
   "found_at": "2027-01-01T04:44:56.653699+00:00",
   "location": "USA",
-  "description": "Build a Safer World.\n TRM Labs provides AI-powered intelligence solutions that help public and private sector agencies investigate and disrupt crime. TRM's platforms enable investigators to trace illicit activity, build cases, and construct operating pictures of threat networks. Leading agencies and businesses worldwide rely on TRM to make the world safer and more secure.\n The Full-Stack Product Engineering team is responsible for building a comprehensive set of features, frameworks, and functionalities for both end customers and internal-facing teams to successfully execute and scale TRM\u2019s business. We are looking for a pragmatic full-stack engineer who can build reliable and scalable software that will be used by all TRM customers. You\u2019ll also design backend APIs with a deep understanding of the customer experience and performance.\n As an early member of the team, you will be deeply involved in the technical details along with our operational processes to champion the velocity, quality, and overall impact of TRM, ultimately building a safer financial system for billions of people.\n The impact you\u2019ll have here: \n Work on complex engineering problems that help you build and hone not only technical skills but also project management and human/soft skills.\n Develop and maintain public APIs that are part of the API Product suite\n Collaborate with stakeholders on transforming a functional vision into a tangible roadmap with clear outcomes.\n Support and enable internal business units through shared engineering services and functionalities.\n Develop cross-functional relationships with stakeholders across the organization to understand and empower their mission from end to end.\n Experience designing and building scalable systems, web applications, APIs, and services (our backend is built in Node.js but prior experience in Node.js is not required; we believe tools and languages can be learned on the job)\n What we\u2019re looking for: \n Backend engineering experience building and operating scalable production-grade services (e.g Node.js, Java, Python, Go, or similar.\n Proficiency in modern frontend development, including frameworks such as React, with experience building interactive, design-heavy high-performance UIs.\n Experience designing and building scalable systems, web applications, APIs, and services.\n An understanding of storage systems such as relational databases (e.g., Postgres) and analytical databases.\n Demonstrated experience in understanding customer pain ",
+  "description": "Build a Safer World.\n TRM Labs provides AI-powered intelligence solutions that help public and private sector agencies investigate and disrupt crime. TRM's platforms enable investigators to trace illicit activity, build cases, and construct operating pictures of threat networks. Leading agencies and businesses worldwide rely on TRM to make the world safer and more secure.\n The Full-Stack Product Engineering team is responsible for building a comprehensive set of features, frameworks, and functionalities for both end customers and internal-facing teams to successfully execute and scale TRM\u2019s business. We are looking for a pragmatic full-stack engineer who can build reliable and scalable software that will be used by all TRM customers. You\u2019ll also design backend APIs with a deep understanding of the customer experience and performance.\n As an early member of the team, you will be deeply involved in the technical details along with our operational processes to champion the velocity, quality, and overall impact of TRM, ultimately building a safer financial system for billions of people.\n The impact you\u2019ll have here: \n Work on complex engineering problems that help you build and hone not only technical skills but also project management and human/soft skills.\n Develop and maintain public APIs that are part of the API Product suite\n Collaborate with stakeholders on transforming a functional vision into a tangible roadmap with clear outcomes.\n Support and enable internal business units through shared engineering services and functionalities.\n Develop cross-functional relationships with stakeholders across the organization to understand and empower their mission from end to end.\n Experience designing and building scalable systems, web applications, APIs, and services (our backend is built in Node.js but prior experience in Node.js is not required; we believe tools and languages can be learned on the job)\n What we\u2019re looking for: \n Backend engineering experience building and operating scalable production-grade services (e.g Node.js, Java, Python, Go, or similar.\n Proficiency in modern frontend development, including frameworks such as React, with experience building interactive, design-heavy high-performance UIs.\n Experience designing and building scalable systems, web applications, APIs, and services.\n An understanding of storage systems such as relational databases (e.g., Postgres) and analytical databases.\n Demonstrated experience in understanding customer pain",
   "tags": "Software Engineering",
   "salary_min": null,
   "salary_max": null,
@@ -965,6 +965,37 @@
   "penalized_for": [
    "rails"
   ],
+  "work_type": "full-time",
+  "salary_parsed": null,
+  "score": 68
+ },
+ {
+  "id": "98db8f4c258b",
+  "title": "Senior Software Engineer, Internally Deployed Products",
+  "company": "ClickUp",
+  "url": "https://jobicy.com/jobs/174189-senior-software-engineer-internally-deployed-products-2",
+  "source": "jobicy",
+  "status": "new",
+  "found_at": "2027-01-01T14:13:49.595320+00:00",
+  "location": "USA",
+  "description": "At ClickUp , we're building the future of work: the first truly converged AI workspace unifying tasks, docs, chat, calendar, and enterprise search, all supercharged by context-driven AI. We are an AI-native company. Every team member is expected to leverage AI daily, and we evaluate AI fluency as part of our hiring process. Join us and help redefine what's possible. \ud83d\ude80\n The Mission\n The Foundry is ClickUp's internal AI innovation lab \u2014 embedded inside GTM Systems and accountable for turning AI capabilities into production-grade, internally deployed products that make every GTM function faster and smarter. We build the infrastructure that powers AI-first work across Sales, Marketing, Post-Sales, and Revenue Operations.\n As the Senior Software Engineer on this team you will own the technical delivery of our MCP server platform, agent orchestration layer, and internal tooling \u2014 shipping production systems used daily by hundreds of ClickUp employees, and scaling your own throughput by treating AI tools as first-class engineering collaborators.\n What You'll Own\n MCP Server Platform\n Design, build, and operate Model Context Protocol servers that expose CRM, ticketing, analytics, and communication data to AI agents across the GTM stack\n Implement Okta PKCE authentication flows and RBAC policy enforcement so agents access only the data they're authorized to touch\n Maintain deployment infrastructure on AWS (Bedrock, Lambda, ECS, API Gateway) and contribute to GCP workloads where applicable\n Own observability: structured logging, distributed tracing, latency SLOs, and on-call runbooks for every production server\n Agent Orchestration & AI-Native Products\n Build and maintain multi-step autonomous agents that execute end-to-end GTM workflows \u2014 lead qualification, deal room assembly, onboarding automation, support triage, and more\n Architect prompt engineering frameworks, tool-call schemas, and agent evaluation harnesses that make AI behavior predictable and auditable\n Integrate with LLM providers (Anthropic, OpenAI, AWS Bedrock AgentCore) and maintain version-pinned, cost-tracked model configurations\n Deliver AI-powered internal applications (web apps, CLI tools, Slack integrations) that non-technical GTM stakeholders use without friction\n GTM Platform Engineering\n Own full-stack feature delivery across TypeScript/Node.js backends and React/TypeScript frontends for internal tooling\n Write Python automation scripts, ETL pipelines, and data transformation layers that feed",
+  "tags": "Software Engineering",
+  "salary_min": null,
+  "salary_max": null,
+  "posted_at": "2027-01-01T10:15:42+00:00",
+  "remote_flag": true,
+  "remote": true,
+  "matched_keywords": [
+   "aws",
+   "react",
+   "typescript",
+   "python",
+   "node.js",
+   "gcp"
+  ],
+  "fit_reason": "",
+  "work_mode": "remote",
+  "penalized_for": [],
   "work_type": "full-time",
   "salary_parsed": null,
   "score": 68
