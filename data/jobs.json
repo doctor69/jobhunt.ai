@@ -273,6 +273,41 @@
   "draft": true
  },
  {
+  "id": "36b210959092",
+  "title": "Sr Data Engineer - Healthcare, HIPPA, Databricks, Apache Spark",
+  "company": "Everforth, Cybercoders",
+  "url": "https://weworkremotely.com/remote-jobs/everforth-cybercoders-sr-data-engineer-healthcare-hippa-databricks-apache-spark?utm_source=rss&utm_medium=feed&utm_campaign=remote-full-stack-programming-jobs",
+  "source": "weworkremotely",
+  "status": "approved",
+  "found_at": "2027-01-01T23:01:31.398593+00:00",
+  "location": "Remote (USA Only)",
+  "description": "Headquarters: Boston, Massachusetts\n Job Description\n Job Description Sr Data Engineer Senior Data Engineer Healthcare (Medicare/Medicaid) \n Position Overview \n We are seeking a Senior Data Engineer to design, build, and operate robust, secure, and scalable data platforms that enable analytics and product teams supporting Medicare and Medicaid programs. This role will lead data architecture and implementation efforts across cloud environments with a focus on Apache Spark and Databricks-based processing, AWS data services, and strict healthcare compliance (HIPAA/HIPPA). The ideal candidate pairs deep technical expertise in large-scale data engineering with domain knowledge of healthcare payer systems to deliver high-quality, governed data solutions.\n Qualifications \n 7+ years of data engineering experience building production data platforms and pipelines, with demonstrable experience in Healthcare, Medicare, or Medicaid data domains.\n Deep understanding of healthcare data standards, privacy, and compliance experience working under HIPAA/HIPPA constraints and implementing appropriate security and encryption controls.\n Databricks experience (Delta Lake, Unity Catalog, Workflows).\n Strong hands-on experience with Apache Spark for large-scale data processing.\n Experience with AWS data services (S3, Glue, Redshift, EMR, Lambda, Kinesis) and cloud-native architecture patterns.\n Proficient with SQL and relational databases (PostgreSQL, MySQL) and comfortable working with NoSQL stores (MongoDB, Cassandra) as needed.\n Proven experience building batch and streaming data pipelines, and knowledge of stream-processing frameworks (Kafka, Kafka Streams, Flink, or Beam).\n Strong data modeling skills (dimensional modeling, star schema), experience with parquet/columnar formats, and techniques for performance tuning.\n Proficiency in Python, PySpark, Scala, or Java for ETL/ELT development.\n Familiarity with orchestration and workflow tools (Airflow), transformation frameworks (DBT), and serverless ETL (AWS Glue).\n Key Responsibilities \n Design, develop, and maintain large-scale ETL/ELT data pipelines using Apache Spark and Databricks to process Medicare and Medicaid datasets reliably and efficiently.\n Collaborate with architects, data scientists, product managers, and clinical/operations stakeholders to translate healthcare business requirements into scalable data solutions.\n Implement batch and stream processing solutions to support real-time and near-real-time use cases (mo",
+  "posted_at": "Fri, 01 Jan 2027 17:01:07 +0000",
+  "remote_flag": true,
+  "tags": "",
+  "salary_min": null,
+  "salary_max": null,
+  "remote": true,
+  "matched_keywords": [
+   "java",
+   "kafka",
+   "aws",
+   "postgresql",
+   "sql",
+   "python",
+   "mysql"
+  ],
+  "fit_reason": "",
+  "work_mode": "remote",
+  "penalized_for": [
+   "data engineer"
+  ],
+  "work_type": "full-time",
+  "salary_parsed": null,
+  "score": 81,
+  "draft": true
+ },
+ {
   "id": "f1c747f071a3",
   "title": "Software Engineer I (Remote Eligible)",
   "company": "Smartsheet",
@@ -481,35 +516,6 @@
   "work_type": "full-time",
   "salary_parsed": null,
   "score": 76,
-  "draft": true
- },
- {
-  "id": "27f94b500daa",
-  "title": "Staff Software Engineer, Batch Processing Platform",
-  "company": "Pinterest",
-  "url": "https://weworkremotely.com/remote-jobs/pinterest-staff-software-engineer-batch-processing-platform?utm_source=rss&utm_medium=feed&utm_campaign=remote-full-stack-programming-jobs",
-  "source": "weworkremotely",
-  "status": "new",
-  "found_at": "2026-12-29T21:31:38.295424+00:00",
-  "location": "Remote (Anywhere in the World)",
-  "description": "Headquarters: Seattle, WA, US; Remote, US\n About Pinterest: \n Millions of people around the world come to our platform to find creative ideas, dream about new possibilities and plan for memories that will last a lifetime. At Pinterest, we\u2019re on a mission to bring everyone the inspiration to create a life they love, and that starts with the people behind the product.\n Discover a career where you ignite innovation for millions, transform passion into growth opportunities, celebrate each other\u2019s unique experiences and embrace the\u00a0 flexibility to do your best work. Creating a career you love? It\u2019s Possible.\n At Pinterest, AI isn't just a feature, it's a powerful partner that augments our creativity and amplifies our impact, and we\u2019re looking for candidates who are excited to be a part of that. To get a complete picture of your experience and abilities, we\u2019ll explore your foundational skills and how you collaborate with AI.\n Through our interview process, what matters most is that you can always explain your approach, showing us not just what you know, but how you think. You can read more about our AI interview philosophy and how we use AI in our recruiting process here .\n We\u2019re looking for a Staff Software Engineer to help us build a high-performance, efficient, and easy to use batch processing platform and infrastructure at Pinterest. You\u2019ll be working on some of the most exciting big data open source technologies such as Spark, Presto/Trino, Iceberg, etc. at the scale of hundreds of petabytes of data to bring everyone the inspiration to create a life they love.\u00a0\n What you\u2019ll do: \n Design, implement, and optimize Pinterest\u2019s batch processing infrastructure.\n Collaborate with cross-functional teams to understand data needs.\n Lead technical projects and initiatives, driving them to completion.\n Mentor and guide junior engineers on best practices and architecture.\n Ensure the reliability, scalability, and efficiency of data systems.\n What we\u2019re looking for: \n Minimum 6 years of experience building and supporting large scalable big data infrastructure/platforms\n Extensive experience with big data query technologies such as Spark SQL or Presto/Trino.\n Proven skills in designing and maintaining scalable data infrastructure.\n Proficiency in programming languages like Java, Scala, or Python.\n Strong problem-solving abilities and a drive for innovation.\n Excellent communication skills and the ability to collaborate across teams.\n Bachelor's degree in a relevant field",
-  "posted_at": "Fri, 11 Dec 2026 18:31:42 +0000",
-  "remote_flag": true,
-  "tags": "",
-  "salary_min": null,
-  "salary_max": null,
-  "remote": true,
-  "matched_keywords": [
-   "java",
-   "sql",
-   "python"
-  ],
-  "fit_reason": "",
-  "work_mode": "remote",
-  "salary_parsed": null,
-  "score": 75,
-  "penalized_for": [],
-  "work_type": "full-time",
   "draft": true
  },
  {
@@ -1405,6 +1411,35 @@
    "datadog",
    "typescript",
    "terraform"
+  ],
+  "fit_reason": "",
+  "work_mode": "remote",
+  "penalized_for": [],
+  "work_type": "full-time",
+  "salary_parsed": null,
+  "score": 64
+ },
+ {
+  "id": "a81e0732e359",
+  "title": "Senior Fullstack Engineer, FanX AI",
+  "company": "SeatGeek",
+  "url": "https://jobicy.com/jobs/174383-senior-fullstack-engineer-fanx-ai",
+  "source": "jobicy",
+  "status": "new",
+  "found_at": "2027-01-01T23:01:31.348090+00:00",
+  "location": "USA",
+  "description": "SeatGeek believes live events are powerful experiences that unite humans. With our technological savvy and fan-first attitude we\u2019re simplifying and modernizing the ticketing industry. \n By catering to both consumers and enterprises, we\u2019re powering a new, open entertainment ecosystem where fans have effortless access to experiences, and teams, venues, and shows have seamless access to their audiences. Because everyone should expect more from ticketing.\n SeatGeek has an ever-evolving product that's reshaping the way the ticketing industry works. You\u2019ll join the team responsible for ensuring SeatGeek.com is fast, reliable, and delivering joy to all of our fans. \n What you'll do \n Bring a passion for product to work with the SeatGeek design team and product managers to bring ideas to life to delight fans with AI-powered features\n Mentor and grow web engineers across the organization as you remain on the cutting edge of AI feature development and tool use\n Contribute to increasing the maturity of our front end tech strategy and stack with a focus on generative AI\n What you have \n 5+ years of professional experience in frontend software engineering, having led product initiatives end-to-end in recent years, preferably with user-facing AI \n TypeScript/JavaScript: You have an exceptional grasp of the language. You keep up with the latest spec and look for every opportunity to use new features. You're familiar with at least one modern framework and client side rendering technique. We use TypeScript, React, and Next.js to create our user interfaces, although specific knowledge of those is not a prerequisite\n UI & Product Instincts: You have feelings about how a web page should look and feel, care about the nuances of how users will work with the product you're building, and aim to build inclusive and accessible experiences. We don't expect you to be a visual designer, but we're looking for someone who can build on the work of our experienced design team and express opinions about how best to leverage AI\n Architecture and Performance optimization: You are comfortable going deeper into the stack to untangle caching inefficiencies, and troubleshoot across a wide array of distributed systems that make up a dynamic web application. You know how to use monitors and testing to know if changes improved or degraded the experience. You know how to architect for performance and maintainability\n Adaptability: You have comfort working full stack in Python when needed to get thin",
+  "tags": "Software Engineering",
+  "salary_min": null,
+  "salary_max": null,
+  "posted_at": "2027-01-01T19:52:53+00:00",
+  "remote_flag": true,
+  "remote": true,
+  "matched_keywords": [
+   "distributed systems",
+   "react",
+   "typescript",
+   "python"
   ],
   "fit_reason": "",
   "work_mode": "remote",

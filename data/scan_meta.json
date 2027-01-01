@@ -1,11 +1,11 @@
 {
- "scanned_at": "2027-01-01T14:14:02.898217+00:00",
+ "scanned_at": "2027-01-01T23:01:45.029369+00:00",
  "repo": "doctor69/jobhunt.ai",
- "added": 1,
- "auto_approved": 0,
- "dropped_old": 0,
+ "added": 2,
+ "auto_approved": 1,
+ "dropped_old": 1,
  "dropped_not_a_fit": 0,
- "total": 70,
+ "total": 71,
  "min_score": 60,
  "auto_approve_score": 80,
  "max_age_days": 21,
@@ -19,15 +19,15 @@
    "kept": 2
   },
   "jobicy": {
-   "fetched": 211,
-   "kept": 28
+   "fetched": 214,
+   "kept": 29
   },
   "himalayas": {
    "fetched": 100,
    "kept": 12
   },
   "weworkremotely": {
-   "fetched": 362,
+   "fetched": 348,
    "kept": 15
   },
   "workingnomads": {
