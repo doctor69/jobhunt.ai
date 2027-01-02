@@ -519,6 +519,35 @@
   "draft": true
  },
  {
+  "id": "b2d47a35a66c",
+  "title": "Senior Platform Architect, US",
+  "company": "Temporal Technologies",
+  "url": "https://jobicy.com/jobs/174456-senior-platform-architect-us",
+  "source": "jobicy",
+  "status": "new",
+  "found_at": "2027-01-02T04:11:46.090460+00:00",
+  "location": "USA",
+  "description": "Role Summary \n Join our Technical Services team as a Senior Platform Architect and drive transformational outcomes with Temporal. You\u2019ll be the accountable technical owner from purchase to stable production, turning complex challenges into scalable, repeatable solutions. Shape delivery patterns, operational standards, and enablement strategies that accelerate customer success and create lasting competitive advantage across teams and environments. \n What You'll Do \n Own Production Readiness and Activation \n Act as the single owner of customers' scale-proof production readiness\n Drive the first production workflow and reduce time-to-production\n Establish guardrails and best practices for reliability, failure handling, scaling, and upgrades\n Make developers Temporal SDK experts, make customer platform architects Temporal Server and SDK best practice experts\n Set up alerting to catch issues before customers do\n Work on your assigned customers' most difficult tickets and problems\n Identify and remove activation blockers early before they become escalations\n Optimize costs and performance with customers\n Run the Customer's Technical Program \n Build and execute a KPI-driven success plan tied to production outcomes\n Define standards for patterns, training, governance, and operational readiness\n Lead cross-functional coordination of Professional Services, Support, Partners, and internal teams, leveraging project management to ensure on-time, high-quality delivery\n Proactively manage technical risk, migrations, and architectural debt\n Ensure Long-Term Technical Health \n Set and validate reliability, observability, and operational standards\n Monitor health signals and intervene before the customer knows they're happening\n Lead technical reviews, readiness checkpoints, and maturity assessments\n Certify teams and workloads as production-ready\n Drive Adoption Through Production Success \n Surface growth signals based on usage, maturity, and confidence\n Partner with customers, Growth AEs and Solution Architects to unlock new workloads\n Translate production success into clear technical narratives for renewal and growth\n Advocate for customer needs and real-world patterns internally\n What You'll Bring \n 6+ years of professional software engineering or solutions engineering experience\n Strong understanding of distributed systems, workflow orchestration, and reliability engineering principles\n Proficiency in at least one modern programming language such as Go, Java, TypeScrip",
+  "tags": "Technical Support",
+  "salary_min": null,
+  "salary_max": null,
+  "posted_at": "2027-01-02T00:40:48+00:00",
+  "remote_flag": true,
+  "remote": true,
+  "matched_keywords": [
+   "java",
+   "distributed systems",
+   "go"
+  ],
+  "fit_reason": "",
+  "work_mode": "remote",
+  "penalized_for": [],
+  "work_type": "full-time",
+  "salary_parsed": null,
+  "score": 75,
+  "draft": true
+ },
+ {
   "id": "83ec3f4d5838",
   "title": "Software Engineer (Prime Spot)",
   "company": "Coinbase",
